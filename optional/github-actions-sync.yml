@@ -1,0 +1,16 @@
+# OPTIONAL alternative scheduler (use this OR sql/02_schedule.sql, not both).
+# To use it: create the file  .github/workflows/sync.yml  in your GitHub repo (GitHub website > Add file > Create new file, paste this text),
+# then add two repository secrets (Settings > Secrets and variables > Actions):
+#   SYNC_URL     = https://YOUR-SITE.vercel.app/api/sync
+#   SYNC_SECRET  = the same value as the SYNC_SECRET setting in Vercel
+# Caveat: GitHub may start runs a few minutes late or skip some, and pauses schedules in repos with no activity for 60 days.
+name: c4-sync
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --max-time 40 -X POST -H "Authorization: Bearer ${{ secrets.SYNC_SECRET }}" "${{ secrets.SYNC_URL }}"

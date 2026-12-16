@@ -1,0 +1,17 @@
+{
+  "name": "c4-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "C4 funnel dashboard: KAM trackers (Google Sheets) -> Supabase -> public dashboard on Vercel",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node test/local-stack.mjs --port 8787"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "_note": "Only for a paid Vercel plan. Vercel's free (Hobby) plan rejects cron jobs that run more than once a day and the deployment FAILS. To use: copy the \"crons\" block into vercel.json, and add a Vercel setting CRON_SECRET with the same value as SYNC_SECRET (Vercel then sends it automatically).",
+  "crons": [ { "path": "/api/sync", "schedule": "*/5 * * * *" } ]
+}
