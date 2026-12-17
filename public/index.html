@@ -521,8 +521,8 @@ function renderControls() {
   const kopts = ["ALL"].concat(D.kams).map((k) => `<option value="${esc(k)}"${k === kam ? " selected" : ""}>${k === "ALL" ? "All KAMs" : k === "Vijaylakshmi" ? "Vijaylakshmi (VJ)" : esc(k)}</option>`).join("");
   const cnt = (sel) => SK.filter((s) => matchSel(sel, s[curW])).length;
   const lopts = ["ALL", "TRUST"].concat(KEYS.filter((k, i) => i < 7 || cnt(k) > 0)).concat(["NONE"]).map((s) => `<option value="${s}"${s === lvl ? " selected" : ""}>${esc(lvlLabel(s))}${s === "ALL" ? "" : " (" + cnt(s) + ")"}</option>`).join("");
-  const kamRows = A.filter((r) => kam === "ALL" || r.k === kam), lcnt = {};
-  kamRows.forEach((r) => { lcnt[LKey(r)] = (lcnt[LKey(r)] || 0) + 1; });
+  const lcnt = {};                                                                        // location counts follow the KAM AND the level picked, like the Level counts follow KAM + location
+  A.forEach((r, i) => { if ((kam === "ALL" || r.k === kam) && matchSel(lvl, SA[i][curW])) lcnt[LKey(r)] = (lcnt[LKey(r)] || 0) + 1; });
   const locopts = ["ALL"].concat(LOCS.filter((l) => lcnt[l] || l === loc)).map((l) => `<option value="${esc(l)}"${l === loc ? " selected" : ""}>${l === "ALL" ? "All locations" : esc(l) + " (" + (lcnt[l] || 0) + ")"}</option>`).join("");
   $("#actions").innerHTML = `<label class="sel"><span>KAM</span><select id="kamsel" aria-label="Choose a KAM">${kopts}</select></label>
     <label class="sel"><span>Level</span><select id="lvlsel" aria-label="Choose a level">${lopts}</select></label>
