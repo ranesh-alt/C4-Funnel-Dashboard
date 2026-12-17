@@ -162,26 +162,21 @@ test('PRIVACY: names / startups / notes exist ONLY in c4_people and /api/people;
   assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}|linkedin\.com|https?:|(?<!\d)\d{10}(?!\d)/i.test(all));
 });
 
-test('PEOPLE endpoint: open by default; an optional DETAILS_KEY adds a lock; never cached', async () => {
-  const { db } = await setup(); await call(sync, { headers: AUTH });
+test('PEOPLE endpoint: open, never cached; a leftover DETAILS_KEY setting does not lock it', async () => {
+  await setup(); await call(sync, { headers: AUTH });
   assert.equal((await call(data, {})).body.details, true);
-  const open = await call(people, {});                                                                         // no DETAILS_KEY set -> no key needed
-  assert.equal(open.status, 200); assert.equal(open.body.people.length, 462); assert.match(open.headers['cache-control'], /no-store/); assert.match(open.headers['x-robots-tag'], /noindex/);
-  assert.ok(NAMES.test(open.raw)); assert.equal((await call(people, { method: 'POST' })).status, 405);
-  process.env.DETAILS_KEY = 'short'; assert.equal((await call(people, {})).status, 500);                       // a too-short lock is refused
-  process.env.DETAILS_KEY = 'details-key-0123456789';                                                         // optional lock switched on
-  for (const headers of [{}, { 'x-details-key': '' }, { 'x-details-key': 'wrong' }, { 'x-details-key': 'details-key-0123456789x' }, { 'authorization': 'Bearer details-key-0123456789' }]) {
-    const r = await call(people, { headers }); assert.equal(r.status, 401, JSON.stringify(headers)); assert.match(r.headers['cache-control'], /no-store/); assert.ok(!NAMES.test(r.raw));
+  for (const env of [undefined, 'details-key-0123456789', 'short']) {
+    if (env === undefined) delete process.env.DETAILS_KEY; else process.env.DETAILS_KEY = env;
+    const r = await call(people, {});
+    assert.equal(r.status, 200); assert.equal(r.body.people.length, 462); assert.match(r.headers['cache-control'], /no-store/); assert.match(r.headers['x-robots-tag'], /noindex/); assert.ok(NAMES.test(r.raw));
   }
-  assert.equal((await call(people, { url: '/api/people?details=details-key-0123456789' })).status, 401);        // the key is NOT accepted in the address
-  const ok = await call(people, { headers: { 'x-details-key': 'details-key-0123456789' } }); assert.equal(ok.status, 200); assert.equal(ok.body.people.length, 462);
+  assert.equal((await call(people, { method: 'POST' })).status, 405);
 });
 
 test('PEOPLE endpoint: if the open dashboard needs DASH_KEY, so does the people list', async () => {
-  await setup(); await call(sync, { headers: AUTH }); process.env.DETAILS_KEY = 'details-key-0123456789'; process.env.DASH_KEY = 'open-sesame-xyz';
-  const h = { 'x-details-key': 'details-key-0123456789' };
-  assert.equal((await call(people, { headers: h })).status, 401);
-  assert.equal((await call(people, { url: '/api/people?key=open-sesame-xyz', headers: h })).status, 200);
+  await setup(); await call(sync, { headers: AUTH }); process.env.DASH_KEY = 'open-sesame-xyz';
+  assert.equal((await call(people, {})).status, 401);
+  assert.equal((await call(people, { url: '/api/people?key=open-sesame-xyz' })).status, 200);
 });
 
 test('PEOPLE endpoint: outage gives a generic message', async () => {
