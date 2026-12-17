@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   try {
     const p = await supabase(env).rpc('c4_payload');
     p.types = TYPES;
-    p.details = String(env.DETAILS_KEY || '').trim().length >= 16;           // tells the page whether to offer the (key-protected) People & notes section
+    p.details = true;                                                       // the People & notes section is always offered
     if (p.builtAt) p.builtAt = new Date(p.builtAt).toISOString();          // Postgres prints 6 decimals; some browsers only read 3
     // CDN keeps it for 60 s (protects the database from a burst of visitors); the page's Refresh button adds &r=<time> to skip that.
     return send(res, 200, p, { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=240' });

@@ -1,6 +1,6 @@
-// /api/people  -  names, startup, role and CLEANED notes for each POC. KEY-PROTECTED, never cached.
-// The open dashboard does not contain any of this. Switch it on by setting DETAILS_KEY in Vercel (16+ random characters);
-// give the key only to people who may see names. The page sends it in the "X-Details-Key" header (not in the address).
+// /api/people  -  names, startup, role and CLEANED notes for each POC. Never cached.
+// Open to everyone who can open the dashboard. If DASH_KEY is set, the same key is needed here.
+// Optional extra lock: set DETAILS_KEY in Vercel (16+ random characters) and the page asks for it (sent in the "X-Details-Key" header).
 import { supabase } from '../lib/supabase.js';
 import { send, queryOf, sameSecret } from '../lib/http.js';
 
@@ -10,15 +10,14 @@ export default async function handler(req, res) {
   const env = process.env;
   if (req.method !== 'GET') return send(res, 405, { error: 'Use GET' }, { Allow: 'GET', ...NO_STORE });
 
-  const need = String(env.DETAILS_KEY || '').trim();
-  if (!need) return send(res, 404, { error: 'The people list is switched off.' }, NO_STORE);
-  if (need.length < 16) return send(res, 500, { error: 'DETAILS_KEY is too short: use at least 16 random characters.' }, NO_STORE);
+  const need = String(env.DETAILS_KEY || '').trim();                      // empty = no extra lock
+  if (need && need.length < 16) return send(res, 500, { error: 'DETAILS_KEY is too short: use at least 16 random characters.' }, NO_STORE);
 
   const dashKey = String(env.DASH_KEY || '').trim();                      // if the open dashboard also needs a key, so does this
   if (dashKey && !sameSecret(queryOf(req).get('key') || '', dashKey)) return send(res, 401, { error: 'Access key required.' }, NO_STORE);
 
   const given = String((req.headers || {})['x-details-key'] || '').trim();
-  if (!sameSecret(given, need)) {
+  if (need && !sameSecret(given, need)) {
     await new Promise((r) => setTimeout(r, 400));                         // slows down guessing
     return send(res, 401, { error: 'Details key required.' }, NO_STORE);
   }

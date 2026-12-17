@@ -441,7 +441,7 @@ function kamBars() {
 const NG = ["Needs attention", "Connection", "Company", "Source", "Personal notes"];
 const NHINT = ["Clashes between KAMs, and details still to fill in", "Level, jobs, hires, meetings, BSL, gifts", "Team size, city, roles, funding", "Where this row came from", "Hand-written notes"];
 const NORDER = [0, 4, 1, 2, 3];
-let pstate = "idle", PEOPLE = [], pmsg = "", ppen = pref("c4.people.open", "0") === "1", pq = "", psort = "recent", plimit = 25, pall = false;
+let pstate = "idle", PEOPLE = [], pmsg = "", ppen = pref("c4.people.open", "1") === "1", pq = "", psort = "recent", plimit = 25, pall = false;
 let pgrp = pref("c4.pgrp", "0,1,4").split(",").filter(Boolean).map(Number);
 const prow = {};
 function dkeyGet() { try { return sessionStorage.getItem("c4.dk") || ""; } catch (e) { return window.__dk || ""; } }
@@ -457,7 +457,7 @@ function renderPeople() {
   const pb = $("#pbody"); if (!pb) return;
   const tg = $("#ptog"); tg.setAttribute("aria-expanded", String(ppen)); tg.querySelector(".pchev").textContent = ppen ? "▴" : "▾";
   if (!ppen) { pb.innerHTML = ""; $("#pcount").textContent = "tap to open"; return; }
-  if (pstate === "idle") { if (dkeyGet()) { loadPeople(); return; } pstate = "locked"; }
+  if (pstate === "idle") { loadPeople(); return; }                     // loads straight away; asks for a key only if the server says one is needed
   if (pstate === "locked") { $("#pcount").textContent = "locked"; pb.innerHTML = `<p class="pnote">Names, roles and notes are protected. Enter the details key you were given.</p><form id="pform" class="pform"><input id="pkey" type="password" autocomplete="off" placeholder="Details key" aria-label="Details key"><button class="btn primary" type="submit">Unlock</button></form>${pmsg ? `<p class="pwarn">${esc(pmsg)}</p>` : ""}`; return; }
   if (pstate === "loading") { $("#pcount").textContent = ""; pb.innerHTML = `<p class="pnote">Loading…</p>`; return; }
   if (pstate === "error") { $("#pcount").textContent = ""; pb.innerHTML = `<p class="pwarn">${esc(pmsg)}</p><button class="btn" id="pretry">Try again</button>`; return; }
@@ -468,7 +468,7 @@ function renderPeople() {
   pb.innerHTML = `<div class="pgrow" role="group" aria-label="Which kinds of notes to show">${pills}</div>
     <div class="ptools"><input id="pq" type="search" placeholder="Search name, startup, role or note" value="${esc(pq)}" aria-label="Search people">
       <label class="sel"><span>Sort</span><select id="psort" aria-label="Sort people">${so}</select></label>
-      <button class="btn" id="pexp">Expand all</button><button class="btn" id="pcol">Collapse all</button><button class="btn" id="plock" title="Forget the key on this browser">Lock</button></div>
+      <button class="btn" id="pexp">Expand all</button><button class="btn" id="pcol">Collapse all</button>${dkeyGet() ? '<button class="btn" id="plock" title="Forget the key on this browser">Lock</button>' : ""}</div>
     <div id="plist"></div>`;
   renderPeopleList();
 }
@@ -502,12 +502,12 @@ function renderPeopleList() {
     : `<p class="pempty">${PEOPLE.length ? "Nobody matches the filters above. Try another KAM, level or location, or clear the search." : "No people yet."}</p>`;
 }
 function loadPeople(silent) {
-  const key = dkeyGet(); if (!key) { pstate = "locked"; renderPeople(); return; }
+  const key = dkeyGet();
   if (!silent) { pstate = "loading"; renderPeople(); }
-  fetch("/api/people" + (API_KEY ? "?key=" + encodeURIComponent(API_KEY) : ""), { headers: { "X-Details-Key": key }, cache: "no-store" })
+  fetch("/api/people" + (API_KEY ? "?key=" + encodeURIComponent(API_KEY) : ""), { headers: key ? { "X-Details-Key": key } : {}, cache: "no-store" })
     .then((r) => r.json().catch(() => ({})).then((j) => ({ r, j })))
     .then(({ r, j }) => {
-      if (r.status === 401 && j.error === "Details key required.") { dkeySet(""); PEOPLE = []; pstate = "locked"; pmsg = "That key is not right."; }
+      if (r.status === 401 && j.error === "Details key required.") { dkeySet(""); PEOPLE = []; pstate = "locked"; pmsg = key ? "That key is not right." : ""; }
       else if (!r.ok) throw new Error(j && j.error ? j.error : "HTTP " + r.status);
       else { PEOPLE = j.people || []; PEOPLE.forEach((x, i) => { x._i = i; }); pstate = "ready"; pmsg = ""; }
       renderPeople();
