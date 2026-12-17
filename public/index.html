@@ -269,6 +269,31 @@ details.panel summary{cursor:pointer;font-size:14px;color:var(--attn);font-weigh
 .foot{font-size:13px;margin:16px 2px 40px}
 .top h1 .lv{font-size:22px;font-weight:600;color:var(--accent)}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two2{grid-template-columns:1fr}.top h1{font-size:28px}}
+
+/* location + people */
+.seg.loc button{font-size:12.5px}
+.ptog{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.ptog .ph2{font-size:20px;font-weight:700;color:var(--ink)}.ptog .pcount{color:var(--muted);font-size:13.5px}.ptog .pchev{margin-left:auto;color:var(--muted);font-size:14px}
+#pbody{margin-top:14px}.pnote{color:var(--muted);font-size:14px;margin:0 0 12px}.pwarn{color:var(--attn);font-size:13.5px;margin:10px 0 0}
+.pform{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pform input,.ptools input{background:var(--raised);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:9px 16px;color:var(--ink);font:inherit;font-size:13.5px;min-width:200px}
+.pform input:focus,.ptools input:focus{outline:0;border-color:var(--lime)}
+.ptools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 0 12px}.ptools input{flex:1 1 240px}
+.pgrow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.npill{cursor:pointer;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--muted);border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:600}
+.npill b{color:var(--ink);margin-left:5px;font-weight:700}.npill:hover{border-color:var(--muted)}.npill.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.prow{border-top:1px solid var(--soft);padding:12px 2px}
+.phd{display:flex;flex-direction:column;gap:3px;cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-align:left;width:100%;padding:0;position:relative}
+.phd .pl1{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding-right:90px}.phd .pn{font-weight:700;color:var(--ink);font-size:15.5px}.phd .pn i{font-weight:400;color:var(--muted)}.phd .pr{color:var(--body);font-size:13.5px}
+.phd .pl2{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:12.5px;color:var(--muted)}.phd .pl2 .pst{color:var(--body);font-weight:600}.phd .pl2 span{display:inline-flex;align-items:center;gap:6px}
+.phd .pch{position:absolute;right:0;top:0;color:var(--muted);font-size:12px}
+.ndot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nchip{font-size:12.5px;line-height:1.35;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--body)}
+.nchip.g0{background:var(--attn-bg);color:var(--attn);font-weight:600}.nchip.g1{background:var(--accent-soft);color:var(--accent)}
+.nchip.g3{background:transparent;border:1px dashed rgba(255,255,255,.22);color:var(--muted)}
+.npers{flex-basis:100%;margin:2px 0;padding-left:10px;border-left:3px solid var(--lime);color:var(--ink);font-size:14px;line-height:1.45}
+.pmore{display:flex;gap:10px;align-items:center;margin-top:12px}.pempty{color:var(--muted);padding:16px 2px;font-size:14px}
 </style>
 </head>
 <body>
@@ -288,7 +313,11 @@ const CFG = { W1: "2026-11-02", WEEKS: 13 };
 const MONTHS = [{ k: "2026-11", s: "Nov", l: "November 2026" }, { k: "2026-12", s: "Dec", l: "December 2026" }, { k: "2027-01", s: "Jan", l: "January 2027" }];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY = 864e5;
-let D = null, kam = "ALL", lvl = "ALL", grain = "week", busy = false, msg = null, loadedAt = null;
+function pref(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+function setPref(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked: the choice lasts until the page is closed */ } }
+const LOCS = ["Bengaluru", "Mumbai", "Gurugram", "Delhi NCR", "Hyderabad", "Chennai", "Pune", "Other India", "International", "Remote", "Other", "To verify"];
+let D = null, kam = "ALL", lvl = "ALL", loc = "ALL", locBy = pref("c4.locby", "poc") === "startup" ? "startup" : "poc", grain = "week", busy = false, msg = null, loadedAt = null;
+const LKey = (r) => (locBy === "startup" ? r.ls : r.lp) || "To verify";      // an older database without city data shows "To verify" instead of breaking
 let A = [], F = [], SF = [], SA = [], FK = [], SK = [], curW = 0, curM = 0;
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -358,7 +387,7 @@ function prep() {
   if (ix < 0) ix = ym > MONTHS[MONTHS.length - 1].k ? MONTHS.length - 1 : 0;
   curM = ix;
   A = D.rows; SA = A.map(series);
-  const idxK = A.map((r, i) => i).filter((i) => kam === "ALL" || A[i].k === kam);   // KAM only
+  const idxK = A.map((r, i) => i).filter((i) => (kam === "ALL" || A[i].k === kam) && (loc === "ALL" || LKey(A[i]) === loc));   // KAM and location
   FK = idxK.map((i) => A[i]); SK = idxK.map((i) => SA[i]);
   const idxF = idxK.filter((i) => matchSel(lvl, SA[i][curW]));                        // KAM and level
   F = idxF.map((i) => A[i]); SF = idxF.map((i) => SA[i]);
@@ -398,7 +427,7 @@ function columns(vals, color, what) {
 /* ---- chart 4: trusted connects by KAM ---- */
 function kamBars() {
   const want = lvl === "ALL" ? "TRUST" : lvl, what = want === "TRUST" ? "trusted connects (L3+)" : want === "NONE" ? "people with no level" : "people at " + LNAME[want].split(" · ")[0];
-  const rows = D.kams.map((k) => { const idx = A.map((r, i) => (r.k === k ? i : -1)).filter((i) => i >= 0); return { k, n: idx.length, v: idx.filter((i) => matchSel(want, SA[i][curW])).length }; });
+  const rows = D.kams.map((k) => { const idx = A.map((r, i) => (r.k === k && (loc === "ALL" || LKey(r) === loc) ? i : -1)).filter((i) => i >= 0); return { k, n: idx.length, v: idx.filter((i) => matchSel(want, SA[i][curW])).length }; });
   const max = Math.max(1, ...rows.map((r) => r.n)), W = 640, pL = 110, pR = 90, rh = 38, H = rows.length * rh + 6, sc = (W - pL - pR) / max;
   let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(what)} by KAM">`;
   rows.forEach((r, i) => {
@@ -408,23 +437,106 @@ function kamBars() {
   return o + "</svg>";
 }
 
+/* ---- people & notes: names, role, startup and cleaned notes. Only loaded after the details key is entered. ---- */
+const NG = ["Needs attention", "Connection", "Company", "Source", "Personal notes"];
+const NHINT = ["Clashes between KAMs, and details still to fill in", "Level, jobs, hires, meetings, BSL, gifts", "Team size, city, roles, funding", "Where this row came from", "Hand-written notes"];
+const NORDER = [0, 4, 1, 2, 3];
+let pstate = "idle", PEOPLE = [], pmsg = "", ppen = pref("c4.people.open", "0") === "1", pq = "", psort = "recent", plimit = 25, pall = false;
+let pgrp = pref("c4.pgrp", "0,1,4").split(",").filter(Boolean).map(Number);
+const prow = {};
+function dkeyGet() { try { return sessionStorage.getItem("c4.dk") || ""; } catch (e) { return window.__dk || ""; } }
+function dkeySet(v) { try { if (v) sessionStorage.setItem("c4.dk", v); else sessionStorage.removeItem("c4.dk"); } catch (e) { window.__dk = v || ""; } }
+(function adoptKeyFromAddress() {            // a link ending in ?details=KEY opens the section; the key is then removed from the address bar
+  try { const u = new URL(location.href), k = u.searchParams.get("details"); if (k) { dkeySet(k); ppen = true; setPref("c4.people.open", "1"); u.searchParams.delete("details"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) { /* ignore */ }
+})();
+function peopleBlock() {
+  if (!D.details) return "";
+  return `<div class="panel" id="ppanel"><button class="ptog" id="ptog" aria-expanded="${ppen}" aria-controls="pbody"><span class="ph2">People &amp; notes</span><span class="pcount" id="pcount"></span><span class="pchev">${ppen ? "▴" : "▾"}</span></button><div id="pbody"></div></div>`;
+}
+function renderPeople() {
+  const pb = $("#pbody"); if (!pb) return;
+  const tg = $("#ptog"); tg.setAttribute("aria-expanded", String(ppen)); tg.querySelector(".pchev").textContent = ppen ? "▴" : "▾";
+  if (!ppen) { pb.innerHTML = ""; $("#pcount").textContent = "tap to open"; return; }
+  if (pstate === "idle") { if (dkeyGet()) { loadPeople(); return; } pstate = "locked"; }
+  if (pstate === "locked") { $("#pcount").textContent = "locked"; pb.innerHTML = `<p class="pnote">Names, roles and notes are protected. Enter the details key you were given.</p><form id="pform" class="pform"><input id="pkey" type="password" autocomplete="off" placeholder="Details key" aria-label="Details key"><button class="btn primary" type="submit">Unlock</button></form>${pmsg ? `<p class="pwarn">${esc(pmsg)}</p>` : ""}`; return; }
+  if (pstate === "loading") { $("#pcount").textContent = ""; pb.innerHTML = `<p class="pnote">Loading…</p>`; return; }
+  if (pstate === "error") { $("#pcount").textContent = ""; pb.innerHTML = `<p class="pwarn">${esc(pmsg)}</p><button class="btn" id="pretry">Try again</button>`; return; }
+  const view = peopleView();
+  const cnt = [0, 0, 0, 0, 0]; view.forEach((q) => { const s = {}; (q.x || []).forEach((x) => { s[x[0]] = 1; }); Object.keys(s).forEach((g) => cnt[g]++); });
+  const pills = NG.map((n, g) => `<button class="npill${pgrp.indexOf(g) >= 0 ? " on" : ""}" data-png="${g}" aria-pressed="${pgrp.indexOf(g) >= 0}" title="${esc(NHINT[g])}">${n}<b>${cnt[g]}</b></button>`).join("");
+  const so = [["recent", "Latest talk first"], ["name", "Name A–Z"], ["startup", "Startup A–Z"], ["flag", "Needs attention first"]].map((o) => `<option value="${o[0]}"${psort === o[0] ? " selected" : ""}>${o[1]}</option>`).join("");
+  pb.innerHTML = `<div class="pgrow" role="group" aria-label="Which kinds of notes to show">${pills}</div>
+    <div class="ptools"><input id="pq" type="search" placeholder="Search name, startup, role or note" value="${esc(pq)}" aria-label="Search people">
+      <label class="sel"><span>Sort</span><select id="psort" aria-label="Sort people">${so}</select></label>
+      <button class="btn" id="pexp">Expand all</button><button class="btn" id="pcol">Collapse all</button><button class="btn" id="plock" title="Forget the key on this browser">Lock</button></div>
+    <div id="plist"></div>`;
+  renderPeopleList();
+}
+function peopleView() { return PEOPLE.filter((q) => (kam === "ALL" || q.k === kam) && (loc === "ALL" || (locBy === "startup" ? q.ls : q.lp) === loc) && matchSel(lvl, q.c)); }
+function peopleRows() {
+  const q = pq.trim().toLowerCase();
+  let L = peopleView().map((x) => ({ p: x, v: (x.x || []).filter((s) => pgrp.indexOf(s[0]) >= 0) }));
+  if (q) L = L.filter((o) => (o.p.n + " " + o.p.s + " " + o.p.g).toLowerCase().indexOf(q) >= 0 || o.v.some((s) => s[1].toLowerCase().indexOf(q) >= 0));
+  const byDate = (a, b) => (b.p.d || "").localeCompare(a.p.d || "") || (a.p.n || "~").localeCompare(b.p.n || "~");
+  const flag = (o) => (o.v.some((s) => s[0] === 0) ? 0 : 1);
+  L.sort(psort === "name" ? (a, b) => (!a.p.n - !b.p.n) || a.p.n.localeCompare(b.p.n) : psort === "startup" ? (a, b) => (!a.p.s - !b.p.s) || a.p.s.localeCompare(b.p.s) : psort === "flag" ? (a, b) => flag(a) - flag(b) || byDate(a, b) : byDate);
+  return L;
+}
+const pChip = (x) => (x[0] === 4 ? `<p class="npers">${esc(x[1])}</p>` : `<span class="nchip g${x[0]}">${x[0] === 0 ? "⚑ " : ""}${esc(x[1])}</span>`);
+function cityText(q) { return q.ls && q.ls !== q.lp && q.ls !== "To verify" ? `${q.lp} · HQ ${q.ls}` : q.lp; }
+function peopleRow(o) {
+  const q = o.p, open = prow[q._i] !== undefined ? prow[q._i] : pall;
+  const segs = o.v.slice().sort((a, b) => NORDER.indexOf(a[0]) - NORDER.indexOf(b[0]));
+  const LIM = 3, shown = open ? segs : segs.slice(0, LIM), more = segs.length - shown.length;
+  return `<div class="prow"><button class="phd" data-popen="${q._i}" aria-expanded="${open}">
+    <span class="pl1"><span class="pn">${q.n ? esc(q.n) : "<i>(no POC name yet)</i>"}</span>${q.g ? `<span class="pr">${esc(q.g)}</span>` : ""}</span>
+    <span class="pl2"><span class="pst">${q.s ? esc(q.s) : "(no startup name)"}</span><span><i class="ndot" style="background:${kc(q.k)}"></i>${esc(q.k)}</span><span><i class="ndot" style="background:${q.c ? LV9[q.c] : "#4B6760"}"></i>${q.c ? esc(q.c) : "No level"}</span><span>${esc(cityText(q))}</span><span>${q.d ? "Last talk " + fmtD(U(q.d)) : "No date yet"}</span></span>
+    <span class="pch">${open ? "Show less ▴" : more > 0 ? "+" + more + " more ▾" : ""}</span></button>
+    ${shown.length ? `<div class="pchips">${shown.map(pChip).join("")}</div>` : ""}</div>`;
+}
+function renderPeopleList() {
+  const el = $("#plist"); if (!el) return;
+  const L = peopleRows(), shown = L.slice(0, plimit);
+  $("#pcount").textContent = `${L.length} ${L.length === 1 ? "person" : "people"} in view`;
+  el.innerHTML = shown.length ? shown.map(peopleRow).join("") + (L.length > plimit ? `<div class="pmore"><button class="btn" id="pmore">Show ${Math.min(25, L.length - plimit)} more</button><span class="pnote" style="margin:0">${L.length - plimit} not shown yet</span></div>` : "")
+    : `<p class="pempty">${PEOPLE.length ? "Nobody matches the filters above. Try another KAM, level or location, or clear the search." : "No people yet."}</p>`;
+}
+function loadPeople(silent) {
+  const key = dkeyGet(); if (!key) { pstate = "locked"; renderPeople(); return; }
+  if (!silent) { pstate = "loading"; renderPeople(); }
+  fetch("/api/people" + (API_KEY ? "?key=" + encodeURIComponent(API_KEY) : ""), { headers: { "X-Details-Key": key }, cache: "no-store" })
+    .then((r) => r.json().catch(() => ({})).then((j) => ({ r, j })))
+    .then(({ r, j }) => {
+      if (r.status === 401 && j.error === "Details key required.") { dkeySet(""); PEOPLE = []; pstate = "locked"; pmsg = "That key is not right."; }
+      else if (!r.ok) throw new Error(j && j.error ? j.error : "HTTP " + r.status);
+      else { PEOPLE = j.people || []; PEOPLE.forEach((x, i) => { x._i = i; }); pstate = "ready"; pmsg = ""; }
+      renderPeople();
+    })
+    .catch((err) => { if (silent && pstate === "ready") return; pstate = "error"; pmsg = "Could not load the people list: " + (err && err.message ? err.message : "unknown error"); renderPeople(); });
+}
+
 /* ---- page ---- */
 function updTime(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
 function renderControls() {
   const kopts = ["ALL"].concat(D.kams).map((k) => `<option value="${esc(k)}"${k === kam ? " selected" : ""}>${k === "ALL" ? "All KAMs" : k === "Vijaylakshmi" ? "Vijaylakshmi (VJ)" : esc(k)}</option>`).join("");
   const cnt = (sel) => SK.filter((s) => matchSel(sel, s[curW])).length;
   const lopts = ["ALL", "TRUST"].concat(KEYS.filter((k, i) => i < 7 || cnt(k) > 0)).concat(["NONE"]).map((s) => `<option value="${s}"${s === lvl ? " selected" : ""}>${esc(lvlLabel(s))}${s === "ALL" ? "" : " (" + cnt(s) + ")"}</option>`).join("");
+  const kamRows = A.filter((r) => kam === "ALL" || r.k === kam), lcnt = {};
+  kamRows.forEach((r) => { lcnt[LKey(r)] = (lcnt[LKey(r)] || 0) + 1; });
+  const locopts = ["ALL"].concat(LOCS.filter((l) => lcnt[l] || l === loc)).map((l) => `<option value="${esc(l)}"${l === loc ? " selected" : ""}>${l === "ALL" ? "All locations" : esc(l) + " (" + (lcnt[l] || 0) + ")"}</option>`).join("");
   $("#actions").innerHTML = `<label class="sel"><span>KAM</span><select id="kamsel" aria-label="Choose a KAM">${kopts}</select></label>
     <label class="sel"><span>Level</span><select id="lvlsel" aria-label="Choose a level">${lopts}</select></label>
+    <label class="sel"><span>Location</span><select id="locsel" aria-label="Choose a location">${locopts}</select></label>
+    <div class="seg loc" id="locby" role="group" aria-label="Which location to use"><button data-lb="poc" class="${locBy === "poc" ? "on" : ""}" title="The city where the POC is">POC city</button><button data-lb="startup" class="${locBy === "startup" ? "on" : ""}" title="The city of the startup's HQ">Startup HQ</button></div>
     <div class="seg" id="grain" role="group" aria-label="Time view"><button data-g="week" class="${grain === "week" ? "on" : ""}">Weekly</button><button data-g="month" class="${grain === "month" ? "on" : ""}">Monthly</button></div>
     <button class="btn primary" id="refresh"${busy ? " disabled" : ""}>${busy ? "Refreshing…" : "Refresh"}</button>`;
-  $("#ttl").innerHTML = `<h1>${kam === "ALL" ? "All KAMs" : esc(kam)}${lvl === "ALL" ? "" : ' <span class="lv">· ' + esc(lvlLabel(lvl)) + "</span>"}</h1><p class="eyebrow">${F.length} POC${F.length === 1 ? "" : "s"}${lvl === "ALL" ? "" : " of " + FK.length + " on this list"} · as of ${fmtD(U(D.asOfIso))} ${new Date(U(D.asOfIso)).getUTCFullYear()}${D.builtAt ? " · updated " + updTime(D.builtAt) + " · refreshes every 5 min" : ""}</p>`;
+  $("#ttl").innerHTML = `<h1>${kam === "ALL" ? "All KAMs" : esc(kam)}${loc === "ALL" ? "" : ' <span class="lv">· ' + esc(loc) + "</span>"}${lvl === "ALL" ? "" : ' <span class="lv">· ' + esc(lvlLabel(lvl)) + "</span>"}</h1><p class="eyebrow">${F.length} POC${F.length === 1 ? "" : "s"}${lvl === "ALL" ? "" : " of " + FK.length + " on this list"} · as of ${fmtD(U(D.asOfIso))} ${new Date(U(D.asOfIso)).getUTCFullYear()}${D.builtAt ? " · updated " + updTime(D.builtAt) + " · refreshes every 5 min" : ""}</p>`;
 }
 function renderKpis() {
   const p = P(), t = atWeek(SF, curW), n = F.length, ev = evCount(F), now = ev[p.cur] || 0, prev = p.cur ? ev[p.cur - 1] : 0, nodate = F.filter((r) => !r.d).length;
   const k = (tag, v, l) => `<div class="kpi"><div class="tag">${tag}</div><div class="v">${v}</div><div class="l">${l}</div></div>`;
   $("#kpis").innerHTML =
-    k("POCs", n, lvl === "ALL" ? "on this list" : `${pct(n, FK.length)}% of this KAM's list`) +
+    k("POCs", n, lvl === "ALL" ? "on this list" : `${pct(n, FK.length)}% of this list`) +
     k("Trusted connects", t.trusted, `level L3 or above${n ? " · " + pct(t.trusted, n) + "% of these POCs" : ""}`) +
     k("This " + p.noun, now, `people last spoken to · ${sgn(now - prev)} vs last ${p.noun}`) +
     k("No date yet", nodate, "no last-interaction date in the sheet");
@@ -441,7 +553,7 @@ function page() {
   </div><div class="two2">
     ${card(`${short} over time`, `${want === "TRUST" ? "POCs at level L3 or above" : want === "NONE" ? "POCs with no level" : "POCs at this level"} at the end of each ${p.noun}, for ${kam === "ALL" ? "all KAMs" : esc(kam)}.`, columns(ser, "#B9A8F0", "people"))}
     ${card(`${short} by KAM`, "Colour = the people above. Grey = everyone on that KAM's list.", kamBars())}
-  </div>`;
+  </div>${peopleBlock()}`;
 }
 function foot() {
   const none = F.filter((r) => !r.cl && !r.sl).length, undated = F.filter((r) => !r.d).length;
@@ -451,12 +563,29 @@ function render() {
   prep(); renderControls(); renderKpis();
   $("#status").innerHTML = msg ? `<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>` : "";
   $("#main").innerHTML = page() + foot();
+  renderPeople();
 }
 document.addEventListener("click", (e) => {
   const r = e.target.closest("#refresh"), gr = e.target.closest("[data-g]");
   if (r) load(true); else if (gr) { grain = gr.dataset.g; render(); }
 });
-document.addEventListener("change", (e) => { if (e.target.id === "kamsel") { kam = e.target.value; render(); } else if (e.target.id === "lvlsel") { lvl = e.target.value; render(); } });
+document.addEventListener("change", (e) => { if (e.target.id === "kamsel") { kam = e.target.value; plimit = 25; render(); } else if (e.target.id === "lvlsel") { lvl = e.target.value; plimit = 25; render(); } else if (e.target.id === "locsel") { loc = e.target.value; plimit = 25; render(); } else if (e.target.id === "psort") { psort = e.target.value; plimit = 25; renderPeopleList(); } });
+document.addEventListener("input", (e) => { if (e.target.id === "pq") { pq = e.target.value; plimit = 25; renderPeopleList(); } });
+document.addEventListener("submit", (e) => { if (e.target.id === "pform") { e.preventDefault(); const v = ($("#pkey").value || "").trim(); if (!v) return; dkeySet(v); pmsg = ""; loadPeople(); } });
+document.addEventListener("click", (e) => {
+  const t = e.target, lb = t.closest("[data-lb]");
+  if (lb) { locBy = lb.dataset.lb === "startup" ? "startup" : "poc"; setPref("c4.locby", locBy); if (loc !== "ALL" && !A.some((r) => LKey(r) === loc)) loc = "ALL"; plimit = 25; render(); return; }
+  if (t.closest("#ptog")) { ppen = !ppen; setPref("c4.people.open", ppen ? "1" : "0"); renderPeople(); return; }
+  const g = t.closest("[data-png]");
+  if (g) { const n = +g.dataset.png, i = pgrp.indexOf(n); if (i >= 0) pgrp.splice(i, 1); else pgrp.push(n); setPref("c4.pgrp", pgrp.join(",")); plimit = 25; renderPeople(); return; }
+  const o = t.closest("[data-popen]");
+  if (o) { const k = +o.dataset.popen, cur = prow[k] !== undefined ? prow[k] : pall; prow[k] = !cur; renderPeopleList(); return; }
+  if (t.closest("#pexp")) { pall = true; Object.keys(prow).forEach((k) => delete prow[k]); renderPeopleList(); return; }
+  if (t.closest("#pcol")) { pall = false; Object.keys(prow).forEach((k) => delete prow[k]); renderPeopleList(); return; }
+  if (t.closest("#pmore")) { plimit += 25; renderPeopleList(); return; }
+  if (t.closest("#pretry")) { loadPeople(); return; }
+  if (t.closest("#plock")) { dkeySet(""); PEOPLE = []; pstate = "locked"; pmsg = ""; renderPeople(); }
+});
 const API_KEY = new URLSearchParams(location.search).get("key");   // optional access key: the page address ends in ?key=...
 const STALE_MIN = 20;                                                   // warn when the last good sync is older than this
 function staleMsg(d) {
@@ -473,7 +602,7 @@ function load(manual) {
     .then((data) => {
       busy = false; loadedAt = new Date();
       if (!data.rows || !data.rows.length) { D = null; msg = null; $("#actions").innerHTML = ""; $("#ttl").innerHTML = "<h1>C4 funnel</h1>"; $("#kpis").innerHTML = ""; $("#status").innerHTML = ""; $("#main").innerHTML = `<div class="panel"><h2>No data yet</h2><p class="note">The first update from the trackers has not run yet. This page fills in by itself within a few minutes.</p></div>`; return; }
-      D = data; if (kam !== "ALL" && D.kams.indexOf(kam) < 0) kam = "ALL"; msg = staleMsg(D); render();
+      D = data; if (kam !== "ALL" && D.kams.indexOf(kam) < 0) kam = "ALL"; if (loc !== "ALL" && !D.rows.some((r) => LKey(r) === loc)) loc = "ALL"; msg = staleMsg(D); render(); if (manual && pstate === "ready" && ppen) loadPeople(true);
     })
     .catch((err) => {
       busy = false;
@@ -484,7 +613,7 @@ function load(manual) {
 }
 $("#main").innerHTML = `<div class="panel"><h2>Loading the latest numbers…</h2></div>`;
 load(false);
-setInterval(() => { if (!document.hidden) load(false); }, 5 * 60 * 1000);
+setInterval(() => { if (!document.hidden) { load(false); if (ppen && pstate === "ready") loadPeople(true); } }, 5 * 60 * 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && loadedAt && Date.now() - loadedAt > 60000) load(false); });
 })();
 </script>

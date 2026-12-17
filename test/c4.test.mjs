@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as C from '../lib/c4.js';
+import { LOCATIONS } from '../lib/location.js';
 
 const here = new URL('.', import.meta.url);
 const tabs = JSON.parse(fs.readFileSync(new URL('fixtures/tracker_tabs.json', here), 'utf8'));
@@ -46,12 +47,12 @@ test('real tracker layout: 462 POCs, per-KAM counts (header row 4)', () => {
 test('PRIVACY: payload has only the allowed keys and no personal text', () => {
   const m = C.mergeSources(sourcesFrom());
   const p = C.buildPayload(m.headers, tableOf(m), '2026-12-16');
-  const allowed = new Set(['k', 'sl', 'w', 'cl', 'd', 't', 'j', 'i', 'o', 'h']);
+  const allowed = new Set(['k', 'sl', 'w', 'cl', 'd', 't', 'j', 'i', 'o', 'h', 'lp', 'ls']);
   p.rows.forEach((r) => Object.keys(r).forEach((key) => assert.ok(allowed.has(key), 'unexpected key ' + key)));
   const blob = JSON.stringify(p);
   assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}/i.test(blob), 'e-mail-like text'); assert.ok(!/\d{10}/.test(blob), '10-digit number'); assert.ok(!/linkedin|https?:/i.test(blob));
   // every string value is one of: a KAM name, a level code, an ISO date
-  p.rows.forEach((r) => { assert.ok(/^[A-Za-z]+$/.test(r.k)); [r.sl, r.cl, ...r.w].forEach((x) => assert.ok(x === null || /^L[1-6][a-d]?$/.test(x))); assert.ok(r.d === null || /^\d{4}-\d\d-\d\d$/.test(r.d)); });
+  p.rows.forEach((r) => { assert.ok(/^[A-Za-z]+$/.test(r.k)); [r.sl, r.cl, ...r.w].forEach((x) => assert.ok(x === null || /^L[1-6][a-d]?$/.test(x))); assert.ok(r.d === null || /^\d{4}-\d\d-\d\d$/.test(r.d)); assert.ok(LOCATIONS.includes(r.lp) && LOCATIONS.includes(r.ls)); });
 });
 
 test('a tracker that cannot be read is reported, not silently dropped', () => {
@@ -87,5 +88,26 @@ test('PARITY with the live Apps Script code (same input -> identical payload)', 
   const gm = C4.mergeSources(srcs, {}); const gp = C4.buildPayload(gm.headers, gm.rows.map((o) => gm.headers.map((h) => (o[h] == null ? '' : o[h]))), '2026-12-16');
   const m = C.mergeSources(sourcesFrom()); const p = C.buildPayload(m.headers, tableOf(m), '2026-12-16');
   assert.deepEqual(m.headers, gm.headers); assert.deepEqual(m.log, gm.log);
-  assert.deepEqual(p, gp);
+  const noLoc = { ...p, rows: p.rows.map(({ lp, ls, ...rest }) => rest) };    // location is new in this version; everything else must be identical
+  assert.deepEqual(noLoc, gp);
+});
+
+test('LOCATION: every row has a city group for the person and for the startup', () => {
+  const m = C.mergeSources(sourcesFrom()); const p = C.buildPayload(m.headers, tableOf(m), '2026-12-16');
+  const by = {}; p.rows.forEach((r) => { by[r.lp] = (by[r.lp] || 0) + 1; });
+  assert.ok(by.Bengaluru > 150 && by.Mumbai > 30 && by.Gurugram > 15 && by['Delhi NCR'] > 20, JSON.stringify(by));
+  assert.equal(Object.values(by).reduce((a, b) => a + b, 0), 462);
+});
+
+test('PEOPLE: names, role, startup and CLEANED notes are built separately and never leak into the public payload', () => {
+  const m = C.mergeSources(sourcesFrom());
+  const { payload, people, sources } = C.buildPayload(m.headers, tableOf(m), '2026-12-16', { withMeta: true, people: true });
+  assert.equal(people.length, payload.rows.length); assert.equal(people.length, 462);
+  const x = people.find((q) => /^Person \d{4}$/.test(q.n)); assert.ok(x && /^Startup \d{4}$/.test(x.s) && x.g);
+  assert.ok(people.some((q) => q.rx > 0), 'the fixture has contact details inside notes');
+  const blob = JSON.stringify(people);
+  assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}|linkedin\.com|https?:|(?<!\d)\d{10}(?!\d)/i.test(blob), 'a contact detail survived in the people list');
+  assert.ok(people.every((q, i) => q.k === payload.rows[i].k && q.d === payload.rows[i].d && q.source === sources[i]));
+  const pub = JSON.stringify(payload); assert.ok(!/Person \d{4}|Startup \d{4}|cricket/.test(pub), 'personal text in the public payload');
+  assert.ok(people.every((q) => q.c === null || /^L[1-6][a-d]?$/.test(q.c)));
 });

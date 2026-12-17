@@ -4,6 +4,7 @@ import { newDb, tabs } from './helpers.mjs';
 import { makeServiceAccount, makeFetch, call } from './fakes.mjs';
 import sync from '../api/sync.js';
 import data from '../api/data.js';
+import people from '../api/people.js';
 import * as C from '../lib/c4.js';
 
 const WB = '1mqaftQYpcgKWa1dOB5zWJmEWMAEIYNzztozOYiobbJA';
@@ -15,7 +16,7 @@ async function setup(over = {}) {
   const db = await newDb();
   const state = { google: 'ok', missingTabs: new Set(), serialDates: false, supabaseDown: false, calls: [] };
   globalThis.fetch = makeFetch({ db, sa, publicPem, workbookId: WB, tabs, supabaseUrl: SB_URL, supabaseKey: SB_KEY, state });
-  ['DASH_KEY', 'CRON_SECRET', 'TRACKER_WORKBOOK_ID'].forEach((k) => delete process.env[k]);
+  ['DASH_KEY', 'DETAILS_KEY', 'CRON_SECRET', 'TRACKER_WORKBOOK_ID'].forEach((k) => delete process.env[k]);
   const want = { GOOGLE_SERVICE_ACCOUNT_JSON: JSON.stringify(sa), SUPABASE_URL: SB_URL, SUPABASE_SERVICE_ROLE_KEY: SB_KEY, SYNC_SECRET: 'sync-secret-123', TIMEZONE: 'Asia/Kolkata', ...over };
   Object.keys(want).forEach((k) => { if (want[k] === undefined) delete process.env[k]; else process.env[k] = want[k]; });   // (assigning undefined would store the text "undefined")
   return { db, state };
@@ -144,22 +145,53 @@ test('DATA: database outage -> generic message, no internals', async () => {
   const r = await call(data, {}); assert.equal(r.status, 503); assert.ok(!/supabase|upstream|rpc|key/i.test(r.raw), r.raw);
 });
 
-test('PRIVACY: none of the personal text from the trackers exists anywhere in the database or the public response', async () => {
+const NAMES = /Person \d{4}|Startup \d{4}/;
+const dumpOf = async (db, tables) => { const o = []; for (const t of tables) o.push(JSON.stringify((await db.query(`select * from ${t}`)).rows)); return o.join('\n'); };
+
+test('PRIVACY: names / startups / notes exist ONLY in c4_people and /api/people; contact details exist NOWHERE', async () => {
+  const { db } = await setup(); process.env.DETAILS_KEY = 'details-key-0123456789'; await call(sync, { headers: AUTH });
+  const open = await dumpOf(db, ['c4_rows', 'c4_daily', 'c4_meta', 'c4_sync_log']) + '\n' + (await call(data, {})).raw;
+  assert.ok(!NAMES.test(open), 'a name or startup is in the OPEN data');
+  assert.ok(!/cricket|Synthetic note|coordinate with/i.test(open), 'note text is in the OPEN data');
+  const all = open + '\n' + await dumpOf(db, ['c4_people']) + '\n' + (await call(people, { headers: { 'x-details-key': 'details-key-0123456789' } })).raw;
+  // every phone number / e-mail / LinkedIn link in the fixture's Phone, Email, LinkedIn URL and Notes columns must be absent from EVERYTHING stored or served
+  const secrets = new Set();
+  Object.values(tabs).forEach((v) => { const hi = C.findHeaderRow(v), H = v[hi]; ['Phone', 'Email', 'LinkedIn URL'].forEach((col) => { const i = H.indexOf(col); v.slice(hi + 1).forEach((row) => { const x = String(row[i] || '').trim(); if (x) secrets.add(x); }); }); });
+  assert.ok(secrets.size > 600, 'fixture has lots of contact details: ' + secrets.size);
+  const leaked = [...secrets].filter((x) => all.includes(x)); assert.deepEqual(leaked.slice(0, 5), [], leaked.length + ' contact details found');
+  assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}|linkedin\.com|https?:|(?<!\d)\d{10}(?!\d)/i.test(all));
+});
+
+test('PEOPLE endpoint: off by default; key required; wrong keys refused; never cached; the open dashboard is told whether it exists', async () => {
   const { db } = await setup(); await call(sync, { headers: AUTH });
-  const pii = new Set();
-  Object.values(tabs).forEach((v) => {
-    const hi = C.findHeaderRow(v), H = v[hi];
-    ['POC name', 'Phone', 'Email', 'LinkedIn URL', 'Startup', 'Notes', 'Designation'].forEach((col) => {
-      const i = H.indexOf(col); if (i < 0) return;
-      v.slice(hi + 1).forEach((row) => { const x = String(row[i] || '').trim(); if (x.length >= 4 && !/^L\d/.test(x) && !C.KNOWN_KAMS.includes(x) && x !== 'Unassigned') pii.add(x); });
-    });
-  });
-  assert.ok(pii.size > 800, 'fixture should contain lots of personal text, got ' + pii.size);
-  const dump = [];
-  for (const t of ['c4_rows', 'c4_daily', 'c4_meta', 'c4_sync_log']) dump.push(JSON.stringify((await db.query(`select * from ${t}`)).rows));
-  dump.push((await call(data, {})).raw);
-  const text = dump.join('\n');
-  const leaked = [...pii].filter((x) => text.includes('"' + x.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'));
-  assert.deepEqual(leaked.slice(0, 5), [], leaked.length + ' personal values found');
-  assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}|linkedin\.com|\b\d{10}\b/i.test(text));
+  assert.equal((await call(people, { headers: { 'x-details-key': 'anything' } })).status, 404);               // DETAILS_KEY not set -> switched off
+  assert.equal((await call(data, {})).body.details, false);
+  process.env.DETAILS_KEY = 'short'; assert.equal((await call(people, {})).status, 500);                       // too short is refused
+  assert.equal((await call(data, {})).body.details, false);
+  process.env.DETAILS_KEY = 'details-key-0123456789'; assert.equal((await call(data, {})).body.details, true);
+  for (const headers of [{}, { 'x-details-key': '' }, { 'x-details-key': 'wrong' }, { 'x-details-key': 'details-key-0123456789x' }, { 'authorization': 'Bearer details-key-0123456789' }]) {
+    const r = await call(people, { headers }); assert.equal(r.status, 401, JSON.stringify(headers)); assert.match(r.headers['cache-control'], /no-store/); assert.ok(!NAMES.test(r.raw));
+  }
+  assert.equal((await call(people, { url: '/api/people?details=details-key-0123456789' })).status, 401);        // the key is NOT accepted in the address
+  const ok = await call(people, { headers: { 'x-details-key': 'details-key-0123456789' } });
+  assert.equal(ok.status, 200); assert.equal(ok.body.people.length, 462); assert.match(ok.headers['cache-control'], /no-store/); assert.match(ok.headers['x-robots-tag'], /noindex/);
+  assert.ok(NAMES.test(ok.raw)); assert.equal((await call(people, { method: 'POST', headers: { 'x-details-key': 'details-key-0123456789' } })).status, 405);
+});
+
+test('PEOPLE endpoint: if the open dashboard needs DASH_KEY, so does the people list', async () => {
+  await setup(); await call(sync, { headers: AUTH }); process.env.DETAILS_KEY = 'details-key-0123456789'; process.env.DASH_KEY = 'open-sesame-xyz';
+  const h = { 'x-details-key': 'details-key-0123456789' };
+  assert.equal((await call(people, { headers: h })).status, 401);
+  assert.equal((await call(people, { url: '/api/people?key=open-sesame-xyz', headers: h })).status, 200);
+});
+
+test('PEOPLE endpoint: outage gives a generic message', async () => {
+  const { state } = await setup(); process.env.DETAILS_KEY = 'details-key-0123456789'; state.supabaseDown = true;
+  const r = await call(people, { headers: { 'x-details-key': 'details-key-0123456789' } }); assert.equal(r.status, 503); assert.ok(!/supabase|upstream|rpc/i.test(r.raw));
+});
+
+test('SYNC: the response reports how many people were saved, and location data reaches the open payload', async () => {
+  const { db } = await setup(); const r = await call(sync, { headers: AUTH });
+  assert.equal(r.body.people, 462);
+  const d = await call(data, {}); assert.ok(d.body.rows.every((x) => x.lp && x.ls)); assert.ok(d.body.rows.some((x) => x.lp === 'Bengaluru'));
 });

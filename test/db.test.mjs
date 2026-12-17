@@ -10,7 +10,7 @@ test('schema loads, and can be run again without errors', async () => {
   const db = await newDb();
   await db.exec(schemaSql);                                   // second run: "create if not exists" / "create or replace"
   const t = await db.query("select table_name from information_schema.tables where table_schema='public' order by 1");
-  assert.deepEqual(t.rows.map((r) => r.table_name), ['c4_daily', 'c4_meta', 'c4_rows', 'c4_sync_log']);
+  assert.deepEqual(t.rows.map((r) => r.table_name), ['c4_daily', 'c4_meta', 'c4_people', 'c4_rows', 'c4_sync_log']);
 });
 
 test('real data goes in and comes back identical to what the sync computed (462 rows)', async () => {
@@ -119,7 +119,7 @@ test('LOCK-DOWN: the public anon and logged-in roles can read and run nothing; s
   await rpc(db, 'c4_replace', prepare(sourcesFromTabs(), TODAY).body);
   for (const role of ['anon', 'authenticated']) {
     await db.exec(`set role ${role}`);
-    for (const q of ['select * from public.c4_rows', 'select * from public.c4_meta', 'select * from public.c4_daily', 'select * from public.c4_sync_log', 'select public.c4_payload()', "select public.c4_log('{}'::jsonb)", "select public.c4_replace('{}'::jsonb)", 'delete from public.c4_rows', "insert into public.c4_rows(source,kam,w) values ('x','y','{}')"]) {
+    for (const q of ['select * from public.c4_rows', 'select * from public.c4_meta', 'select * from public.c4_daily', 'select * from public.c4_sync_log', 'select * from public.c4_people', 'select public.c4_payload()', 'select public.c4_people_payload()', "select public.c4_log('{}'::jsonb)", "select public.c4_replace('{}'::jsonb)", 'delete from public.c4_rows', "insert into public.c4_rows(source,kam,w) values ('x','y','{}')"]) {
       await assert.rejects(() => db.query(q), /permission denied/, role + ' could run: ' + q);
     }
     await db.exec('reset role');
@@ -134,4 +134,41 @@ test('empty database: the payload function still works (first run before any syn
   const db = await newDb();
   const p = await rpc(db, 'c4_payload');
   assert.deepEqual(p.rows, []); assert.deepEqual(p.kams, []); assert.equal(p.builtAt, null); assert.match(p.asOfIso, /^\d{4}-\d\d-\d\d$/);
+});
+
+test('PEOPLE: the people list is stored, comes back complete, and has no contact details', async () => {
+  const db = await newDb();
+  await rpc(db, 'c4_replace', prepare(sourcesFromTabs(), TODAY).body);
+  assert.equal((await db.query('select count(*)::int n from c4_people')).rows[0].n, 462);
+  const j = await rpc(db, 'c4_people_payload');
+  assert.equal(j.people.length, 462); assert.ok(j.builtAt);
+  const x = j.people.find((q) => /^Person \d{4}$/.test(q.n)); assert.ok(x.s && x.g && x.k && x.lp && Array.isArray(x.x));
+  assert.ok(j.people.some((q) => q.x.some((seg) => seg[0] === 0)), 'needs-attention notes present');
+  assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}|linkedin\.com|https?:|(?<!\d)\d{10}(?!\d)/i.test(JSON.stringify(j)));
+  const pub = JSON.stringify(await rpc(db, 'c4_payload')); assert.ok(!/Person \d{4}|Startup \d{4}/.test(pub));
+  assert.ok(JSON.parse(pub).rows.every((r) => r.lp && r.ls));
+});
+
+test('PEOPLE: running the sync twice does not duplicate people; a failed tracker keeps its people; removed rows disappear', async () => {
+  const db = await newDb();
+  const first = prepare(sourcesFromTabs(), TODAY).body; await rpc(db, 'c4_replace', first); await rpc(db, 'c4_replace', first);
+  assert.equal((await db.query('select count(*)::int n from c4_people')).rows[0].n, 462);
+  const s = sourcesFromTabs(); s.find((x) => x.label === 'Aditi').error = 'HTTP 403';
+  await rpc(db, 'c4_replace', prepare(s, '2026-12-17').body);
+  assert.equal((await db.query("select count(*)::int n from c4_people where source='Aditi'")).rows[0].n, 122);
+  assert.equal((await db.query('select count(*)::int n from c4_people')).rows[0].n, 462);
+  const t2 = JSON.parse(JSON.stringify(tabs)); t2.Vinay = t2.Vinay.slice(0, t2.Vinay.length - 10);
+  await rpc(db, 'c4_replace', prepare(sourcesFromTabs(t2), TODAY).body);
+  assert.equal((await db.query('select count(*)::int n from c4_people')).rows[0].n, (await db.query('select count(*)::int n from c4_rows')).rows[0].n);
+});
+
+test('PEOPLE: a database created before this version is upgraded in place (old rows keep working)', async () => {
+  const db = new (await import('@electric-sql/pglite')).PGlite();
+  await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; grant usage on schema public to anon, authenticated, service_role;`);
+  await db.exec(`create table public.c4_rows (id integer generated always as identity primary key, source text not null, kam text not null, start_level text, w text[] not null, current_level text, last_date date, last_type smallint, jobs integer not null default 0, interviews integer not null default 0, offers integer not null default 0, hired boolean not null default false, synced_at timestamptz not null default now());
+                 insert into public.c4_rows(source, kam, w) values ('Vinay', 'Vinay', array[null,null,null,null,null,null,null,null,null,null,null,null,null]);`);
+  await db.exec(schemaSql);
+  const cols = (await db.query("select column_name from information_schema.columns where table_name='c4_rows'")).rows.map((r) => r.column_name);
+  assert.ok(cols.includes('loc_poc') && cols.includes('loc_startup'));
+  const p = await rpc(db, 'c4_payload'); assert.equal(p.rows.length, 1); assert.equal(p.rows[0].lp, 'To verify');
 });
