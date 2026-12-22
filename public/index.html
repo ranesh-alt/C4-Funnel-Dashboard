@@ -36,16 +36,16 @@ p{margin:0}
 /* ---------- top bar ---------- */
 .bar{position:sticky;top:0;z-index:30;background:var(--bar);border-bottom:1px solid var(--line)}
 .bar-in{display:flex;align-items:center;gap:20px;min-height:var(--bar-h)}
-.brand{display:flex;align-items:center;gap:12px;min-width:0;text-decoration:none}
+.brand{display:flex;flex-direction:row-reverse;align-items:center;gap:12px;min-width:0;text-decoration:none;text-align:right;order:3;padding-left:20px;border-left:1px solid var(--line)}
 .brand img{height:34px;width:auto;background:#fff;border-radius:7px;padding:3px 6px;display:block}
 .brand b{display:block;color:var(--ink);font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
 .brand small{display:block;color:var(--mute);font-size:12px;font-weight:600;line-height:1.2}
-.views{display:flex;gap:2px;margin:0 auto;background:var(--s1);border:1px solid var(--line);border-radius:11px;padding:3px}
+.views{display:flex;gap:2px;margin:0;order:1;background:var(--s1);border:1px solid var(--line);border-radius:11px;padding:3px}
 .views button{padding:7px 16px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--mute);transition:background .15s,color .15s;white-space:nowrap}
 .views button:hover{color:var(--ink)}
 .views button[aria-selected="true"]{background:var(--s3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
 .views .n{display:inline-block;margin-left:7px;padding:0 6px;border-radius:99px;background:var(--amber2);color:var(--amber);font-size:11px;line-height:17px}
-.sync{display:flex;align-items:center;gap:12px}
+.sync{display:flex;align-items:center;gap:12px;order:2;margin-left:auto}
 .sync small{color:var(--mute);font-size:12px;line-height:1.25;text-align:right}
 .sync small b{color:var(--body);font-weight:700}
 .dot-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 0 3px var(--green2);vertical-align:1px}
@@ -275,7 +275,7 @@ body.dr-on{overflow:hidden}
   .fbar-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fbar-in .f select{max-width:none;width:100%}.fbar .grow{display:none}.fbar-in .lnk{grid-column:1/-1;text-align:left}
   .kpi .spark{display:none}.kpi .kv{font-size:28px}.kpis{gap:8px}
   .views{order:3;width:100%;margin:0}.views button{flex:1;padding:9px 6px}
-  .sync{margin-left:auto}.sync small{display:none}
+  .sync{order:1;margin-left:0}.sync small{display:none}.brand{order:2;margin-left:auto;border-left:0;padding-left:0}.brand small{display:none}.brand img{height:30px}
   .fbar{position:static}
   .goals,.pipe{grid-template-columns:1fr}.step:not(:last-child)::after{display:none}
   .phd{grid-template-columns:1fr}.pright{justify-content:flex-start}
