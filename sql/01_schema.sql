@@ -21,9 +21,9 @@ create table if not exists public.c4_rows (
   id            integer generated always as identity primary key,
   source        text      not null,                                   -- which tracker the row came from
   kam           text      not null check (length(kam) > 0),
-  start_level   text      check (start_level   ~ '^L[1-6][a-d]?$'),
+  start_level   text      check (start_level   ~ '^L[1-7][a-d]?$'),
   w             text[]    not null check (cardinality(w) = 13),       -- weekly levels W1..W13 (null = blank)
-  current_level text      check (current_level ~ '^L[1-6][a-d]?$'),
+  current_level text      check (current_level ~ '^L[1-7][a-d]?$'),
   last_date     date,                                                 -- last interaction date
   last_type     smallint  check (last_type between 0 and 4),
   jobs          integer   not null default 0,
@@ -36,6 +36,12 @@ create table if not exists public.c4_rows (
 );
 alter table public.c4_rows add column if not exists loc_poc     text;
 alter table public.c4_rows add column if not exists loc_startup text;
+alter table public.c4_rows add column if not exists mesa_kam    text;                -- KAM: Mesa team member who owns the POC (Ranesh, Ritushri, Bhuvna)
+-- L7 (offer made) is its own level now: widen the level checks on an existing database (safe to run again)
+alter table public.c4_rows drop constraint if exists c4_rows_start_level_check;
+alter table public.c4_rows drop constraint if exists c4_rows_current_level_check;
+alter table public.c4_rows add constraint c4_rows_start_level_check   check (start_level   ~ '^L[1-7][a-d]?$');
+alter table public.c4_rows add constraint c4_rows_current_level_check check (current_level ~ '^L[1-7][a-d]?$');
 create index if not exists c4_rows_source_idx on public.c4_rows (source);
 
 -- PEOPLE: names + cleaned notes. Locked down exactly like the other tables; only the service role can read it.
@@ -48,13 +54,16 @@ create table if not exists public.c4_people (
   designation   text not null default '',
   loc_poc       text,
   loc_startup   text,
-  current_level text check (current_level ~ '^L[1-6][a-d]?$'),
+  current_level text check (current_level ~ '^L[1-7][a-d]?$'),
   last_date     date,
   notes         jsonb not null default '[]'::jsonb,                   -- [[kind, text], ...]  kinds 0..4, phone numbers / e-mails / links already removed
   redacted      integer not null default 0,                           -- how many contact details were removed from the notes
   synced_at     timestamptz not null default now()
 );
 create index if not exists c4_people_source_idx on public.c4_people (source);
+alter table public.c4_people add column if not exists mesa_kam text;
+alter table public.c4_people drop constraint if exists c4_people_current_level_check;
+alter table public.c4_people add constraint c4_people_current_level_check check (current_level ~ '^L[1-7][a-d]?$');
 
 create table if not exists public.c4_daily (
   day    date    not null,
@@ -99,7 +108,7 @@ end $$;
 -- ---------------------------------------------------------------------------------------------------
 -- c4_replace(p jsonb): called by /api/sync with the service role.
 --   p = { as_of: 'YYYY-MM-DD',
---         rows: [{source,k,sl,w:[13],cl,d,t,j,i,o,h}, ...],        -- the freshly read, SAFE rows
+--         rows: [{source,k,sl,w:[13],cl,d,t,j,i,o,h,lp,ls,m}, ...],        -- the freshly read, SAFE rows
 --         keep_sources: ['Aditi'],                                  -- trackers that could not be read: keep their old rows
 --         daily: [{kam,level,n}, ...] | null,                       -- snapshot for as_of (null = do not touch the snapshot)
 --         per_source: {...}, message: text, warning: text | null (set when a tracker was not updated), details: jsonb, force: bool }
@@ -122,19 +131,19 @@ begin
   end if;
 
   delete from public.c4_rows where source <> all (keep);
-  insert into public.c4_rows (source, kam, start_level, w, current_level, last_date, last_type, jobs, interviews, offers, hired, loc_poc, loc_startup, synced_at)
+  insert into public.c4_rows (source, kam, start_level, w, current_level, last_date, last_type, jobs, interviews, offers, hired, loc_poc, loc_startup, mesa_kam, synced_at)
   select r.e->>'source', r.e->>'k', r.e->>'sl',
          array(select x from jsonb_array_elements_text(r.e->'w') with ordinality t(x, i) order by i),
          r.e->>'cl', nullif(r.e->>'d', '')::date, (r.e->>'t')::smallint,
          coalesce((r.e->>'j')::integer, 0), coalesce((r.e->>'i')::integer, 0), coalesce((r.e->>'o')::integer, 0),
-         coalesce((r.e->>'h')::integer, 0) = 1, r.e->>'lp', r.e->>'ls', now()
+         coalesce((r.e->>'h')::integer, 0) = 1, r.e->>'lp', r.e->>'ls', nullif(r.e->>'m', ''), now()
   from jsonb_array_elements(coalesce(p->'rows', '[]'::jsonb)) with ordinality r(e, ord)
   order by r.ord;
 
   delete from public.c4_people where source <> all (keep);
-  insert into public.c4_people (source, kam, poc_name, startup, designation, loc_poc, loc_startup, current_level, last_date, notes, redacted, synced_at)
+  insert into public.c4_people (source, kam, poc_name, startup, designation, loc_poc, loc_startup, current_level, last_date, notes, redacted, mesa_kam, synced_at)
   select r.e->>'source', r.e->>'k', coalesce(r.e->>'n', ''), coalesce(r.e->>'s', ''), coalesce(r.e->>'g', ''), r.e->>'lp', r.e->>'ls', r.e->>'c',
-         nullif(r.e->>'d', '')::date, coalesce(r.e->'x', '[]'::jsonb), coalesce((r.e->>'rx')::integer, 0), now()
+         nullif(r.e->>'d', '')::date, coalesce(r.e->'x', '[]'::jsonb), coalesce((r.e->>'rx')::integer, 0), nullif(r.e->>'m', ''), now()
   from jsonb_array_elements(coalesce(p->'people', '[]'::jsonb)) with ordinality r(e, ord)
   order by r.ord;
 
@@ -178,7 +187,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
                  from (select distinct kam from public.c4_rows) k), '[]'::jsonb),
     'rows',     coalesce((select jsonb_agg(jsonb_build_object('k', kam, 'sl', start_level, 'w', to_jsonb(w), 'cl', current_level,
                    'd', last_date, 't', last_type, 'j', jobs, 'i', interviews, 'o', offers, 'h', case when hired then 1 else 0 end,
-                   'lp', coalesce(loc_poc, 'To verify'), 'ls', coalesce(loc_startup, 'To verify')) order by id)
+                   'lp', coalesce(loc_poc, 'To verify'), 'ls', coalesce(loc_startup, 'To verify'), 'm', mesa_kam) order by id)
                  from public.c4_rows), '[]'::jsonb)
   );
 $$;
@@ -189,7 +198,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object(
     'builtAt', (select synced_at from public.c4_meta where id = 1),
     'people',  coalesce((select jsonb_agg(jsonb_build_object('n', poc_name, 's', startup, 'g', designation, 'k', kam, 'lp', coalesce(loc_poc, 'To verify'), 'ls', coalesce(loc_startup, 'To verify'),
-                   'c', current_level, 'd', last_date, 'x', notes, 'rx', redacted) order by id) from public.c4_people), '[]'::jsonb)
+                   'c', current_level, 'd', last_date, 'x', notes, 'rx', redacted, 'm', mesa_kam) order by id) from public.c4_people), '[]'::jsonb)
   );
 $$;
 

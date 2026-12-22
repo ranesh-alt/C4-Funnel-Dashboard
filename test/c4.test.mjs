@@ -13,7 +13,7 @@ const sourcesFrom = () => Object.keys(tabs).map((k) => { const v = tabs[k], hi =
 const tableOf = (m) => m.rows.map((o) => m.headers.map((h) => (o[h] == null ? '' : o[h])));
 
 test('levelCode', () => {
-  const cases = [['L3c - Trusted connect', 'L3c'], ['L3', 'L3a'], ['l2 - role shared', 'L2'], ['L7 - Offer', 'L6'], ['L6', 'L6'], ['', null], [null, null], ['hello', null], ['L1', 'L1'], [' L5 ', 'L5']];
+  const cases = [['L3c - Trusted connect', 'L3c'], ['L3', 'L3a'], ['l2 - role shared', 'L2'], ['L7 - Offer made', 'L7'], ['L6 - Hiring partner', 'L6'], ['L6', 'L6'], ['L9', 'L7'], ['L3d - On campus', 'L3c'], ['L0', null], ['', null], [null, null], ['hello', null], ['L1', 'L1'], [' L5 ', 'L5']];
   cases.forEach(([i, o]) => assert.equal(C.levelCode(i), o, String(i)));
 });
 
@@ -47,12 +47,12 @@ test('real tracker layout: 462 POCs, per-KAM counts (header row 4)', () => {
 test('PRIVACY: payload has only the allowed keys and no personal text', () => {
   const m = C.mergeSources(sourcesFrom());
   const p = C.buildPayload(m.headers, tableOf(m), '2026-12-16');
-  const allowed = new Set(['k', 'sl', 'w', 'cl', 'd', 't', 'j', 'i', 'o', 'h', 'lp', 'ls']);
+  const allowed = new Set(['k', 'sl', 'w', 'cl', 'd', 't', 'j', 'i', 'o', 'h', 'lp', 'ls', 'm']);   // m = KAM (a Mesa team member's first name, or null)
   p.rows.forEach((r) => Object.keys(r).forEach((key) => assert.ok(allowed.has(key), 'unexpected key ' + key)));
   const blob = JSON.stringify(p);
   assert.ok(!/@[a-z0-9-]+\.[a-z]{2,}/i.test(blob), 'e-mail-like text'); assert.ok(!/\d{10}/.test(blob), '10-digit number'); assert.ok(!/linkedin|https?:/i.test(blob));
   // every string value is one of: a KAM name, a level code, an ISO date
-  p.rows.forEach((r) => { assert.ok(/^[A-Za-z]+$/.test(r.k)); [r.sl, r.cl, ...r.w].forEach((x) => assert.ok(x === null || /^L[1-6][a-d]?$/.test(x))); assert.ok(r.d === null || /^\d{4}-\d\d-\d\d$/.test(r.d)); assert.ok(LOCATIONS.includes(r.lp) && LOCATIONS.includes(r.ls)); });
+  p.rows.forEach((r) => { assert.ok(/^[A-Za-z]+$/.test(r.k)); [r.sl, r.cl, ...r.w].forEach((x) => assert.ok(x === null || /^L[1-7][a-c]?$/.test(x))); assert.ok(r.d === null || /^\d{4}-\d\d-\d\d$/.test(r.d)); assert.ok(LOCATIONS.includes(r.lp) && LOCATIONS.includes(r.ls)); });
 });
 
 test('a tracker that cannot be read is reported, not silently dropped', () => {
@@ -88,8 +88,12 @@ test('PARITY with the live Apps Script code (same input -> identical payload)', 
   const gm = C4.mergeSources(srcs, {}); const gp = C4.buildPayload(gm.headers, gm.rows.map((o) => gm.headers.map((h) => (o[h] == null ? '' : o[h]))), '2026-12-16');
   const m = C.mergeSources(sourcesFrom()); const p = C.buildPayload(m.headers, tableOf(m), '2026-12-16');
   assert.deepEqual(m.headers, gm.headers); assert.deepEqual(m.log, gm.log);
-  const noLoc = { ...p, rows: p.rows.map(({ lp, ls, ...rest }) => rest) };    // location is new in this version; everything else must be identical
-  assert.deepEqual(noLoc, gp);
+  // location and the KAM column are new in this version, and L7 is now its own level (the Apps Script folded it into L6); everything else must be identical
+  const l6 = (x) => (x === 'L7' ? 'L6' : x);
+  const noLoc = { ...p, rows: p.rows.map(({ lp, ls, m, ...rest }) => ({ ...rest, sl: l6(rest.sl), cl: l6(rest.cl), w: rest.w.map(l6) })) };
+  const l3d = (x) => (x === 'L3d' ? 'L3c' : x);                                // L3d no longer exists; an old L3d counts as L3c
+  const gpNow = { ...gp, rows: gp.rows.map((r) => ({ ...r, sl: l3d(r.sl), cl: l3d(r.cl), w: r.w.map(l3d) })) };
+  assert.deepEqual(noLoc, gpNow);
 });
 
 test('LOCATION: every row has a city group for the person and for the startup', () => {
@@ -110,4 +114,17 @@ test('PEOPLE: names, role, startup and CLEANED notes are built separately and ne
   assert.ok(people.every((q, i) => q.k === payload.rows[i].k && q.d === payload.rows[i].d && q.source === sources[i]));
   const pub = JSON.stringify(payload); assert.ok(!/Person \d{4}|Startup \d{4}|cricket/.test(pub), 'personal text in the public payload');
   assert.ok(people.every((q) => q.c === null || /^L[1-6][a-d]?$/.test(q.c)));
+});
+
+test('KAM column (Ranesh, Ritushri, Bhuvna): read when present, spellings tidied, kept apart from the Sourcing POC', () => {
+  assert.equal(C.canonMesaKam(' ritu shri '), 'Ritushri'); assert.equal(C.canonMesaKam('Bhuvana'), 'Bhuvna'); assert.equal(C.canonMesaKam('Bhuva'), 'Bhuvna');
+  assert.equal(C.canonMesaKam('RANESH'), 'Ranesh'); assert.equal(C.canonMesaKam(''), null); assert.equal(C.canonMesaKam('someone new'), 'Someone new');
+  const src = sourcesFrom();
+  const m0 = C.mergeSources(src), p0 = C.buildPayload(m0.headers, tableOf(m0), '2026-12-16');
+  assert.ok(p0.rows.every((r) => r.m === null), 'no KAM column yet -> m is null everywhere');
+  const withKam = src.map((s, si) => ({ ...s, headers: s.headers.concat(['KAM']), rows: s.rows.map((r, i) => { const x = r.slice(); x[s.headers.length] = si === 0 && i % 2 === 0 ? 'ritu shri' : ''; return x; }) }));
+  const m1 = C.mergeSources(withKam), p1 = C.buildPayload(m1.headers, tableOf(m1), '2026-12-16', { withMeta: true, people: true });
+  const got = p1.payload.rows.filter((r) => r.m); assert.ok(got.length > 10); assert.ok(got.every((r) => r.m === 'Ritushri'));
+  assert.deepEqual(p1.payload.rows.map((r) => r.k), p0.rows.map((r) => r.k), 'Sourcing POC is unchanged by the new column');
+  assert.deepEqual(p1.people.map((q) => q.m), p1.payload.rows.map((r) => r.m), 'people carry the same KAM');
 });

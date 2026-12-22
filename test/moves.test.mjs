@@ -16,7 +16,7 @@ test('MOVES: up, down, same, multi-step, unknown levels (worked out by hand)', (
     ['L2', 'L2', 'L3b', 'L3b'],        // up in week 2
     ['L3c', 'L2', 'L2', 'L3a'],        // down in week 1, up in week 3
     ['L1', 'L6', 'L6', 'L6'],          // a 5-step jump counts ONCE, in week 1
-    ['L3a', 'L3b', 'L3c', 'L3d'],      // moves inside L3 are upgrades, one per week
+    ['L3a', 'L3b', 'L3c', 'L4'],       // moves inside L3 are upgrades, one per week; L3c -> L4 too
     ['L4', 'L4', 'L4', 'L4'],          // no change
     [null, 'L2', 'L3a', 'L3a'],        // a first level appearing is NOT a movement; then up in week 2
     ['L2', null, 'L3a', 'L3a'],        // unknown in between: no movement either side
@@ -26,7 +26,9 @@ test('MOVES: up, down, same, multi-step, unknown levels (worked out by hand)', (
   assert.deepEqual(m.up, [0, 2, 3, 2]);
   assert.deepEqual(m.down, [0, 1, 0, 0]);
   assert.deepEqual(moves([], 3), { up: [0, 0, 0, 0], down: [0, 0, 0, 0] });
-  assert.equal(RANKK.join(), 'L1,L2,L3a,L3b,L3c,L3d,L4,L5,L6');
+  assert.equal(RANKK.join(), 'L1,L2,L3a,L3b,L3c,L4,L5,L6,L7');
+  assert.equal(RANKK.join(), C.LEVELS.join(), 'page and server agree on the level order');
+  assert.deepEqual(moves([['L6', 'L7'], ['L7', 'L6']], 1), { up: [0, 1], down: [0, 1] }, 'L6 -> L7 is an upgrade');
 });
 
 test('MOVES: tracked() = at least one weekly level up to the current week; later (future) weeks do not count', () => {
@@ -44,7 +46,7 @@ test('MOVES on the real-shaped fixture: reconciles with the "trusted connects ov
   const { payload } = C.buildPayload(m.headers, tableOf(m), '2026-12-16', { withMeta: true });
   const cw = C.weekNumber('2026-12-16'), S = payload.rows.map((r) => seriesOf(r, cw)), mv = moves(S, cw);
   assert.ok(mv.up.reduce((a, b) => a + b, 0) > 20, 'fixture has real movements: ' + mv.up);
-  const TRUST = new Set(['L3a', 'L3b', 'L3c', 'L3d', 'L4', 'L5', 'L6']);
+  const TRUST = new Set(['L3a', 'L3b', 'L3c', 'L4', 'L5', 'L6', 'L7']);
   for (let j = 1; j <= cw; j++) {
     const entered = S.filter((s) => s[j - 1] && s[j] && !TRUST.has(s[j - 1]) && TRUST.has(s[j])).length;
     const left = S.filter((s) => s[j - 1] && s[j] && TRUST.has(s[j - 1]) && !TRUST.has(s[j])).length;

@@ -172,3 +172,15 @@ test('PEOPLE: a database created before this version is upgraded in place (old r
   assert.ok(cols.includes('loc_poc') && cols.includes('loc_startup'));
   const p = await rpc(db, 'c4_payload'); assert.equal(p.rows.length, 1); assert.equal(p.rows[0].lp, 'To verify');
 });
+
+test('L7 and the KAM column survive the round trip through Postgres (and the level check allows L7)', async () => {
+  const db = await newDb();
+  const { body } = prepare(sourcesFromTabs(), TODAY);
+  body.rows[0].cl = 'L7'; body.rows[0].m = 'Ranesh'; body.rows[1].sl = 'L6'; body.people[0].c = 'L7'; body.people[0].m = 'Ranesh';
+  await rpc(db, 'c4_replace', body);
+  const got = await rpc(db, 'c4_payload');
+  assert.equal(got.rows[0].cl, 'L7'); assert.equal(got.rows[0].m, 'Ranesh'); assert.equal(got.rows[1].sl, 'L6'); assert.equal(got.rows[2].m, null);
+  const ppl = await rpc(db, 'c4_people_payload');
+  assert.equal(ppl.people[0].c, 'L7'); assert.equal(ppl.people[0].m, 'Ranesh');
+  await assert.rejects(rpc(db, 'c4_replace', { ...body, rows: body.rows.map((r, i) => (i ? r : { ...r, cl: 'L8' })) }), /check/i, 'nonsense levels are still refused');
+});
