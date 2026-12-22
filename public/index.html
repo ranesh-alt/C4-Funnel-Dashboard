@@ -92,6 +92,14 @@ main.wrap{padding-top:30px;padding-bottom:64px;min-height:70vh}
 .ch p{color:var(--mute);font-size:13px;margin-top:3px;max-width:62ch}
 .hint{display:inline-flex;align-items:center;gap:6px;color:var(--faint);font-size:12px;font-weight:600;margin-top:10px}
 .hint::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.ctog{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;margin:-20px -22px 0;padding:20px 22px 14px;width:calc(100% + 44px);border-radius:var(--r3) var(--r3) 0 0;transition:background-color .12s}
+.ctog:hover{background:var(--s2)}
+.ctog h2{font-size:15.5px;font-weight:800;letter-spacing:-.01em}.ctog p{color:var(--mute);font-size:13px;margin-top:3px}
+.ctr{display:flex;align-items:center;gap:12px;flex:none}
+.cchev{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);color:var(--mute);font-size:18px;font-weight:800;line-height:1;transform:rotate(90deg);transition:transform .2s,color .12s}
+.ctog:hover .cchev{color:var(--ink)}
+.ctog[aria-expanded="false"] .cchev{transform:none}
+.card.shut{padding-bottom:6px}.card.shut .ctog{padding-bottom:14px;border-radius:var(--r3)}
 .msg{border-radius:var(--r2);padding:12px 16px;margin-bottom:16px;font-size:14px;background:var(--amber2);color:#F6D6A4;border:1px solid rgba(240,184,92,.3)}
 
 /* KPI tiles */
@@ -556,7 +564,7 @@ function vPocs() {
     <div class="stack">
       ${card("Each Sourcing POC, level by level", "Click a number to open exactly those POCs below. Click a name or a level heading to filter by it.", `<div class="mx-wrap">${matrix()}</div>`)}
       ${card(`${short} over time`, `How many ${want === "TRUST" ? "trusted connects" : "of these POCs"} there were at the end of each ${p.noun}. Click a column to see who.`, columns(ser, { p, W: 1120, H: 230, what: "POCs", color: "#6F9E86", colorNow: "#87CF96", dr: atDr }), seg)}
-      ${card("POC list", "Everyone in the filters above. Click a person to read all their notes.", `<div id="plist-wrap"></div>`, `<span class="pcount" id="pcount"></span>`, "plist-card")}
+      <section class="card${popen ? "" : " shut"}" id="plist-card"><button class="ctog" data-act="ptog" aria-expanded="${popen}" aria-controls="plist-wrap"><span><h2>POC list</h2><p>${popen ? "Everyone in the filters above. Click a person to read all their notes." : "Everyone in the filters above. Click to open the list."}</p></span><span class="ctr"><span class="pcount" id="pcount"><span class="lchip none">${plural(F.length, "POC")}</span></span><span class="cchev" aria-hidden="true">›</span><span class="sr">${popen ? "Collapse" : "Expand"} the POC list</span></span></button><div id="plist-wrap"${popen ? "" : " hidden"}></div></section>
     </div>
   </div>`;
 }
@@ -590,7 +598,7 @@ function matrix() {
 const NG = ["Needs attention", "Connection", "Company", "Source", "Personal notes"];
 const NHINT = ["Clashes between Sourcing POCs, and details still to fill in", "Level, jobs, hires, meetings, BSL, gifts", "Team size, city, roles, funding", "Where this row came from", "Hand-written notes"];
 const NORDER = [0, 4, 1, 2, 3];
-let pstate = "idle", PEOPLE = [], pmsg = "", pq = "", psort = "level", plimit = 25, pall = false;
+let pstate = "idle", PEOPLE = [], pmsg = "", pq = "", psort = "level", plimit = 25, pall = false, popen = pref("c4.plist.open", "1") === "1";
 let pgrp = pref("c4.pgrp", "0,1,4").split(",").filter(Boolean).map(Number);
 const prow = {};
 function peopleInView() {
@@ -599,6 +607,7 @@ function peopleInView() {
 }
 function renderPeople() {
   const pb = $("#plist-wrap"); if (!pb) return;
+  if (!popen) { if (pstate === "idle") loadPeople(true); return; }
   if (pstate === "idle") { loadPeople(); return; }
   if (pstate === "loading") { pb.innerHTML = `<p class="empty">Loading names and notes…</p>`; return; }
   if (pstate === "error") { pb.innerHTML = `<p class="empty">${esc(pmsg)} <button class="btn" data-act="pretry">Try again</button></p>`; return; }
@@ -777,7 +786,7 @@ document.addEventListener("click", (e) => {
   else if (a === "refresh") load(true);
   else if (a === "lvl") setF(() => { lvl = lvl === v ? "ALL" : v; });
   else if (a === "sp") setF(() => { kam = kam === v ? "ALL" : v; });
-  else if (a === "cell") { setF(() => { kam = t.dataset.k; lvl = v; }); setTimeout(toList, 60); }
+  else if (a === "cell") { if (!popen) { popen = true; setPref("c4.plist.open", "1"); } setF(() => { kam = t.dataset.k; lvl = v; }); setTimeout(toList, 60); }
   else if (a === "reset") setF(() => { kam = "ALL"; mk = "ALL"; lvl = "ALL"; loc = "ALL"; });
   else if (a === "by") { locBy = v === "startup" ? "startup" : "poc"; setPref("c4.locby", locBy); setF(() => { if (loc !== "ALL" && !A.some((r) => LKey(r) === loc)) loc = "ALL"; }); }
   else if (a === "grain") { grain = v === "month" ? "month" : "week"; setPref("c4.grain", grain); render(true); }
@@ -788,6 +797,7 @@ document.addEventListener("click", (e) => {
   else if (a === "pexp" || a === "pcol") { pall = a === "pexp"; Object.keys(prow).forEach((k) => delete prow[k]); renderPeopleList(); }
   else if (a === "pmore") { plimit += 25; renderPeopleList(); }
   else if (a === "pretry") loadPeople();
+  else if (a === "ptog") { popen = !popen; setPref("c4.plist.open", popen ? "1" : "0"); render(true); }
 });
 document.addEventListener("change", (e) => {
   const id = e.target.id, v = e.target.value;
