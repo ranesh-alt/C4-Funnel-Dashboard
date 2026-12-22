@@ -19,7 +19,7 @@
   --green:#87CF96; --green2:rgba(135,207,150,.13); --lime:#DBE395; --lime-ink:#16210F;
   --amber:#F0B85C; --amber2:rgba(240,184,92,.13); --red:#FF8F9C;
   --r1:8px; --r2:12px; --r3:16px;
-  --bar-h:64px;
+  --bar-h:60px;
   color-scheme:dark;
   font-family:"Manrope",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
@@ -35,44 +35,54 @@ p{margin:0}
 
 /* ---------- top bar ---------- */
 .bar{position:sticky;top:0;z-index:30;background:var(--bar);border-bottom:1px solid var(--line)}
-.bar-in{display:flex;align-items:center;gap:20px;min-height:var(--bar-h)}
-.brand{display:flex;flex-direction:row-reverse;align-items:center;gap:12px;min-width:0;text-decoration:none;text-align:right;order:3;padding-left:20px;border-left:1px solid var(--line)}
-.brand img{height:34px;width:auto;background:#fff;border-radius:7px;padding:3px 6px;display:block}
-.brand b{display:block;color:var(--ink);font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
-.brand small{display:block;color:var(--mute);font-size:12px;font-weight:600;line-height:1.2}
-.views{display:flex;gap:2px;margin:0;order:1;background:var(--s1);border:1px solid var(--line);border-radius:11px;padding:3px}
-.views button{padding:7px 16px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--mute);transition:background .15s,color .15s;white-space:nowrap}
+.bar-in{display:flex;align-items:stretch;gap:24px;height:var(--bar-h)}
+/* view tabs: plain text with an underline, no boxes */
+.views{display:flex;gap:26px;order:1}
+.views button{position:relative;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--mute);transition:color .15s;white-space:nowrap}
+.views button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--lime);transform:scaleX(0);transition:transform .2s}
 .views button:hover{color:var(--ink)}
-.views button[aria-selected="true"]{background:var(--s3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
-.views .n{display:inline-block;margin-left:7px;padding:0 6px;border-radius:99px;background:var(--amber2);color:var(--amber);font-size:11px;line-height:17px}
-.sync{display:flex;align-items:center;gap:12px;order:2;margin-left:auto}
-.sync small{color:var(--mute);font-size:12px;line-height:1.25;text-align:right}
-.sync small b{color:var(--body);font-weight:700}
-.dot-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 0 3px var(--green2);vertical-align:1px}
+.views button[aria-selected="true"]{color:var(--ink)}
+.views button[aria-selected="true"]::after{transform:none}
+/* right side: last update + refresh, then the brand */
+.sync{display:flex;align-items:center;gap:14px;order:2;margin-left:auto}
+.upd{display:inline-flex;align-items:center;gap:7px;color:var(--mute);font-size:12.5px;font-weight:600;white-space:nowrap}
+.dot-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green2)}
 .dot-live.warn{background:var(--amber);box-shadow:0 0 0 3px var(--amber2)}
-.btn-rf{display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:13.5px;padding:10px 18px;border-radius:10px;transition:transform .1s,filter .15s}
+.btn-rf{display:inline-flex;align-items:center;gap:7px;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:13px;height:34px;padding:0 14px;border-radius:9px;transition:transform .1s,filter .15s}
 .btn-rf:hover{filter:brightness(1.06)}.btn-rf:active{transform:translateY(1px)}
 .btn-rf[disabled]{opacity:.7;cursor:progress}
-.btn-rf svg{width:15px;height:15px}.btn-rf.spin svg{animation:spin .8s linear infinite}
+.btn-rf svg{width:14px;height:14px}.btn-rf.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.brand{order:3;display:flex;align-items:center;gap:12px;padding-left:24px;border-left:1px solid var(--line);text-decoration:none;text-align:right;min-width:0}
+.brand img{height:30px;width:auto;background:#fff;border-radius:6px;padding:3px 6px;display:block;order:2}
+.brand b{display:block;color:var(--ink);font-size:14.5px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.brand small{display:block;color:var(--faint);font-size:11.5px;font-weight:600;line-height:1.3}
 
-/* ---------- filters ---------- */
+/* ---------- filters: one quiet row of pills ---------- */
 .fbar{position:sticky;top:var(--bar-h);z-index:25;background:rgba(11,21,20,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.fbar-in{display:flex;align-items:flex-end;gap:10px 12px;flex-wrap:wrap;padding-top:10px;padding-bottom:12px}
-.f{display:flex;flex-direction:column;gap:4px}
-.f>span{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
-.f select{appearance:none;-webkit-appearance:none;background:var(--s1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238DA19A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;border:1px solid var(--line2);border-radius:var(--r1);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:8px 32px 8px 11px;max-width:250px;min-height:38px;cursor:pointer;transition:border-color .15s,background-color .15s}
-.f select:hover{border-color:rgba(255,255,255,.25)}
-.f.on select{border-color:var(--green);background-color:#16302A}
-.f select:disabled{opacity:.5;cursor:not-allowed}
-.seg{display:inline-flex;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r1);padding:3px;min-height:38px}
-.seg button{padding:5px 11px;border-radius:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.fbar-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:54px;padding-top:9px;padding-bottom:9px}
+.fico{display:inline-flex;align-items:center;gap:7px;color:var(--faint);font-size:12.5px;font-weight:700;margin-right:4px}
+.fico svg{width:14px;height:14px}
+.f{position:relative;display:inline-flex}
+.f select,.fg select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' stroke='%238DA19A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line2);border-radius:99px;color:var(--body);font:inherit;font-size:13px;font-weight:600;height:34px;padding:0 30px 0 14px;max-width:260px;cursor:pointer;text-overflow:ellipsis;transition:border-color .15s,background-color .15s,color .15s}
+.f select:hover,.fg:hover{border-color:rgba(255,255,255,.24)}
+.f select:hover{color:var(--ink)}
+.f.on select,.fg.on{border-color:rgba(135,207,150,.55);background-color:var(--green2);color:var(--ink)}
+.f select option,.fg select option{background:#122120;color:var(--ink)}
+/* location: the city list and the POC city / startup HQ switch share one pill */
+.fg{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:99px;height:34px;transition:border-color .15s,background-color .15s}
+.fg select{border:0;height:32px;background-color:transparent}
+.fg .seg{border:0;border-left:1px solid var(--line2);border-radius:0 99px 99px 0;background:transparent;height:32px;padding:3px;min-height:0}
+.seg{display:inline-flex;align-items:center;background:var(--s1);border:1px solid var(--line2);border-radius:99px;padding:3px}
+.seg button{height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;color:var(--mute)}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--s3);color:var(--ink)}
 .fbar .grow{flex:1}
-.lnk{color:var(--green);font-weight:700;font-size:13px;padding:9px 4px}
+.lnk{color:var(--green);font-weight:700;font-size:13px;padding:6px 4px}
 .lnk:hover{text-decoration:underline}
-.fnote{color:var(--mute);font-size:13px;padding:4px 0}
+.fclear{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:99px;color:var(--mute);font-size:12.5px;font-weight:700}
+.fclear:hover{color:var(--ink);background:var(--s2)}
+.fnote{color:var(--mute);font-size:13px}
 
 /* ---------- view ---------- */
 main.wrap{padding-top:30px;padding-bottom:64px;min-height:70vh}
@@ -279,11 +289,11 @@ body.dr-on{overflow:hidden}
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid2.w64{grid-template-columns:1fr}}
 @media (max-width:760px){
   .wrap{padding:0 16px}
-  .bar-in{flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}
-  .fbar-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fbar-in .f select{max-width:none;width:100%}.fbar .grow{display:none}.fbar-in .lnk{grid-column:1/-1;text-align:left}
+  .bar-in{flex-wrap:wrap;height:auto;gap:0 12px;padding-top:8px}
+  .fico{display:none}.f select{max-width:170px}.fbar .grow{display:none}
   .kpi .spark{display:none}.kpi .kv{font-size:28px}.kpis{gap:8px}
-  .views{order:3;width:100%;margin:0}.views button{flex:1;padding:9px 6px}
-  .sync{order:1;margin-left:0}.sync small{display:none}.brand{order:2;margin-left:auto;border-left:0;padding-left:0}.brand small{display:none}.brand img{height:30px}
+  .views{order:3;width:100%;gap:0}.views button{flex:1;justify-content:center;height:44px}
+  .sync{order:2;margin-left:auto}.upd{display:none}.brand{order:1;border-left:0;padding-left:0}.brand small{display:none}.brand img{height:28px}
   .fbar{position:static}
   .goals,.pipe{grid-template-columns:1fr}.step:not(:last-child)::after{display:none}
   .phd{grid-template-columns:1fr}.pright{justify-content:flex-start}
@@ -721,12 +731,12 @@ function updTime(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLoca
 function renderBar() {
   $("#views").innerHTML = VIEWS.map((v) => `<button role="tab" data-act="view" data-v="${v}" aria-selected="${view === v}">${VLAB[v]}</button>`).join("");
   const stale = D && msg && msg.k === "warn";
-  $("#sync").innerHTML = `${D && D.builtAt ? `<small><span class="dot-live${stale ? " warn" : ""}"></span>Updated <b>${esc(updTime(D.builtAt))}</b><br>refreshes every 5 min</small>` : ""}<button class="btn-rf${busy ? " spin" : ""}" data-act="refresh"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.6h-3.6"/></svg>${busy ? "Refreshing" : "Refresh"}</button>`;
+  $("#sync").innerHTML = `${D && D.builtAt ? `<span class="upd" data-tip="${esc("Last updated " + updTime(D.builtAt) + "\nThe numbers refresh by themselves every 5 minutes" + (stale ? "\nThe automatic update looks stuck" : ""))}"><span class="dot-live${stale ? " warn" : ""}"></span>Updated ${esc(updTime(D.builtAt))}</span>` : ""}<button class="btn-rf${busy ? " spin" : ""}" data-act="refresh"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.6h-3.6"/></svg>${busy ? "Refreshing" : "Refresh"}</button>`;
 }
 function renderFilters() {
-  if (view === "internal") { $("#filters").innerHTML = `<p class="fnote">Internal always shows the whole team, so filters are switched off here.</p>`; return; }
+  if (view === "internal") { $("#filters").innerHTML = `<span class="fico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>Filter</span><p class="fnote">Internal always shows the whole team, so filters are off here.</p>`; return; }
   const kopts = ["ALL"].concat(D.kams).map((k) => `<option value="${esc(k)}"${k === kam ? " selected" : ""}>${k === "ALL" ? "All Sourcing POCs" : esc(spName(k)) + " (" + A.filter((r) => r.k === k && (mk === "ALL" || mkOf(r) === mk) && (loc === "ALL" || LKey(r) === loc)).length + ")"}</option>`).join("");
-  const mopts = MKS.length ? ["ALL"].concat(MKS).map((k) => `<option value="${esc(k)}"${k === mk ? " selected" : ""}>${k === "ALL" ? "All KAMs" : esc(k)}</option>`).join("") : `<option value="ALL">Not in the trackers yet</option>`;
+  const mopts = MKS.length ? ["ALL"].concat(MKS).map((k) => `<option value="${esc(k)}"${k === mk ? " selected" : ""}>${k === "ALL" ? "All KAMs" : "KAM: " + esc(k)}</option>`).join("") : "";
   const cnt = (sel) => SK.filter((s) => matchSel(sel, s[curW])).length;
   const opt = (s) => `<option value="${s}"${s === lvl ? " selected" : ""}>${esc(lvlLabel(s))}${s === "ALL" ? "" : " (" + cnt(s) + ")"}</option>`;
   const lopts = ["ALL", "TRUST", "INNER"].map(opt).join("") + `<optgroup label="Levels">${MAINK.map(opt).join("")}${opt("NONE")}</optgroup><optgroup label="More · hiring season">${MORE.map(opt).join("")}</optgroup>`;
@@ -734,13 +744,13 @@ function renderFilters() {
   A.forEach((r, i) => { if ((kam === "ALL" || r.k === kam) && (mk === "ALL" || mkOf(r) === mk) && matchSel(lvl, SA[i][curW])) lcnt[LKey(r)] = (lcnt[LKey(r)] || 0) + 1; });
   const locopts = ["ALL"].concat(LOCS.filter((l) => lcnt[l] || l === loc)).map((l) => `<option value="${esc(l)}"${l === loc ? " selected" : ""}>${l === "ALL" ? "All locations" : esc(l) + " (" + (lcnt[l] || 0) + ")"}</option>`).join("");
   const any = kam !== "ALL" || mk !== "ALL" || lvl !== "ALL" || loc !== "ALL";
-  $("#filters").innerHTML = `
-    <label class="f${kam !== "ALL" ? " on" : ""}"><span>Sourcing POC</span><select id="kamsel">${kopts}</select></label>
-    <label class="f${mk !== "ALL" ? " on" : ""}" data-tip="${esc(MKS.length ? "KAM: the Mesa team member who owns the POC" : "KAM filter\nAdd a column named KAM (Ranesh, Ritushri, Bhuvna) to the tracker tabs to switch this on")}"><span>KAM</span><select id="mksel"${MKS.length ? "" : " disabled"}>${mopts}</select></label>
-    <label class="f${lvl !== "ALL" ? " on" : ""}"><span>Level</span><select id="lvlsel">${lopts}</select></label>
-    <label class="f${loc !== "ALL" ? " on" : ""}"><span>Location</span><select id="locsel">${locopts}</select></label>
-    <div class="f"><span>Location by</span><div class="seg" role="group" aria-label="Which location to use"><button data-act="by" data-v="poc" aria-pressed="${locBy === "poc"}" data-tip="The city where the POC is">POC city</button><button data-act="by" data-v="startup" aria-pressed="${locBy === "startup"}" data-tip="The city of the startup's HQ">Startup HQ</button></div></div>
-    <span class="grow"></span>${any ? `<button class="lnk" data-act="reset">Clear filters</button>` : ""}`;
+  // one row of pills; the option text says what each one is ("All Sourcing POCs", "All levels"...). KAM appears once the trackers have that column.
+  $("#filters").innerHTML = `<span class="fico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>Filter</span>
+    <label class="f${kam !== "ALL" ? " on" : ""}" data-tip="Sourcing POC\nWho sourced the POC (Vinay, VJ, Aditi, Firdose, Apoorva)"><select id="kamsel" aria-label="Sourcing POC">${kopts}</select></label>
+    ${MKS.length ? `<label class="f${mk !== "ALL" ? " on" : ""}" data-tip="KAM\nThe Mesa team member who owns the POC"><select id="mksel" aria-label="KAM">${mopts}</select></label>` : ""}
+    <label class="f${lvl !== "ALL" ? " on" : ""}" data-tip="Level\nEach POC's level today"><select id="lvlsel" aria-label="Level">${lopts}</select></label>
+    <span class="fg${loc !== "ALL" ? " on" : ""}"><select id="locsel" aria-label="Location" data-tip="Location\n${locBy === "startup" ? "By the startup's HQ city" : "By the city where the POC is"}">${locopts}</select><span class="seg" role="group" aria-label="Which location to use"><button data-act="by" data-v="poc" aria-pressed="${locBy === "poc"}" data-tip="POC city\nThe city where the POC is">POC city</button><button data-act="by" data-v="startup" aria-pressed="${locBy === "startup"}" data-tip="Startup HQ\nThe city of the startup's HQ">Startup HQ</button></span></span>
+    <span class="grow"></span>${any ? `<button class="fclear" data-act="reset">✕ Clear filters</button>` : ""}`;
 }
 let firstPaint = true;
 function render(keepScroll) {
