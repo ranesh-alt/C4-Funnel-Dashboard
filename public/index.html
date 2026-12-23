@@ -268,6 +268,8 @@ body.dr-on{overflow:hidden}
 .dr-h .k{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
 .dr-h h3{font-size:19px;font-weight:800;margin-top:4px;letter-spacing:-.01em}
 .dr-h p{color:var(--mute);font-size:13px;margin-top:4px}
+.drf{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--lime);padding:6px 12px;border-radius:99px;border:1px solid rgba(219,227,149,.35);background:rgba(219,227,149,.08)}
+.drf:hover{background:rgba(219,227,149,.16)}
 .xbtn{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line2);flex:none}
 .xbtn:hover{color:var(--ink);background:var(--s2)}
 .dr-h .search{margin-top:12px}
@@ -458,7 +460,7 @@ function paintDrawer() {
   const q = drQ.trim().toLowerCase();
   const list = q ? s.idx.filter((i) => personHay(i).indexOf(q) >= 0) : s.idx;
   const searchable = s.idx.length > 8;
-  $("#drawer").innerHTML = `<div class="dr-h"><div class="dr-top"><div><div class="k">${esc(s.kicker || "POCs")}</div><h3 id="drt">${esc(s.title)}</h3>${s.sub ? `<p>${esc(s.sub)}</p>` : ""}</div><button class="xbtn" id="drclose" data-act="close" aria-label="Close">✕</button></div>
+  $("#drawer").innerHTML = `<div class="dr-h"><div class="dr-top"><div><div class="k">${esc(s.kicker || "POCs")}</div><h3 id="drt">${esc(s.title)}</h3>${s.sub ? `<p>${esc(s.sub)}</p>` : ""}${s.filt ? `<button class="drf" data-act="lvlf" data-v="${s.filt}">${lvl === s.filt ? "✕ Stop filtering by this level" : "Filter the dashboard to this level →"}</button>` : ""}</div><button class="xbtn" id="drclose" data-act="close" aria-label="Close">✕</button></div>
     ${searchable ? `<div class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input id="drq" type="search" placeholder="Search ${s.idx.length} POCs by name, startup or role" value="${esc(drQ)}" aria-label="Search this list"></div>` : ""}</div>
     <div class="dr-b">${list.length ? `<ul class="dr-l">${list.map((i) => personRow(i, s.extra ? s.extra(i) : "")).join("")}</ul>` : `<p class="empty">${s.idx.length ? "Nobody matches that search." : esc(s.empty || "No POCs here yet.")}</p>`}</div>`;
 }
@@ -532,7 +534,7 @@ function vOverview() {
     <div class="vh"><div><p class="crumb">Overview</p><h1>${scopeTitle()}</h1><p class="sub">${scopeSub(n)}</p></div></div>
     ${tiles}
     <div class="grid2 w64">
-      ${card("Where our POCs are today", "Each POC's level right now. Click a level to filter the whole dashboard; click it again to clear.", levelBars() + defs())}
+      ${card("Where our POCs are today", "Each POC's level right now. Click a level to see the POCs at it.", levelBars() + defs())}
       ${card("Upgrades each week", `POCs that moved up one or more levels, counted once in the week it happened.`, columns(mv.up.slice(0, curW + 1).map((v, j) => (j ? v : 0)), { p: { ...PW(), lab: (j) => (j ? "W" + j : "") }, what: "upgrades", color: "#3E9460", colorNow: "#87CF96", dr: (j) => (j ? upDr(j) : null) }) + `<p class="hint">Click a bar to see who moved, and from which level to which</p>`)}
     </div>
     <p class="foot">Levels come from each tracker: the start level, carried forward by the weekly columns (W1 to W13), with “Current level” as today's level. Read from the five tracker tabs every 5 minutes; nothing is ever written back.</p>
@@ -545,7 +547,9 @@ function levelBars() {
   const row = (k, v) => {
     const isNone = k === "NONE", c = isNone ? "#4B6760" : LV9[k], name = isNone ? "No level yet" : LSHORT[k];
     const on = lvl === k, dim = lvl !== "ALL" && !matchSel(lvl, isNone ? null : k);
-    return `<button class="lvr${dim ? " dim" : ""}" data-act="lvl" data-v="${k}" aria-pressed="${on}" data-tip="${esc(`${isNone ? "No level yet" : LNAME[k]}\n${v} POCs · ${pct(v, total)}% of ${total}${isNone ? "\nThe tracker has no level for these POCs." : "\n" + LDEF[k]}`)}"><span class="c" style="color:${isNone ? "var(--mute)" : c}">${isNone ? "—" : k}</span><span class="nm">${esc(name)}</span><span class="track"><span style="width:${((v / max) * 100).toFixed(1)}%;background:${c}"></span></span><span class="v">${v}</span></button>`;
+    const idx = IK.filter((i) => (isNone ? !SA[i][curW] : SA[i][curW] === k));
+    const id = dr({ kicker: "Where our POCs are today", title: plural(idx.length, "POC") + " · " + (isNone ? "No level yet" : LNAME[k]), sub: isNone ? "The tracker has no level for these POCs yet." : LDEF[k], idx, filt: k, extra: (i) => (SA[i][0] ? "Start " + SA[i][0] : "No start level") + (SA[i][curW] ? " → now " + SA[i][curW] : ""), empty: "No POC is at this level right now." });
+    return `<button class="lvr${dim ? " dim" : ""}" data-act="dr" data-d="${id}" aria-pressed="${on}" data-tip="${esc(`${isNone ? "No level yet" : LNAME[k]}\n${v} POCs · ${pct(v, total)}% of ${total}${isNone ? "\nThe tracker has no level for these POCs." : "\n" + LDEF[k]}\nClick to see who`)}"><span class="c" style="color:${isNone ? "var(--mute)" : c}">${isNone ? "—" : k}</span><span class="nm">${esc(name)}</span><span class="track"><span style="width:${((v / max) * 100).toFixed(1)}%;background:${c}"></span></span><span class="v">${v}</span></button>`;
   };
   const moreN = MORE.reduce((s, k) => s + t[k], 0);
   return `<div class="lvs">
@@ -800,6 +804,7 @@ document.addEventListener("click", (e) => {
   else if (a === "grain") { grain = v === "month" ? "month" : "week"; setPref("c4.grain", grain); render(true); }
   else if (a === "dr") openDrawer(DR[t.dataset.d]);
   else if (a === "close") closeDrawer();
+  else if (a === "lvlf") { closeDrawer(); setF(() => { lvl = lvl === v ? "ALL" : v; }); }
   else if (a === "png") { const n = +v, i = pgrp.indexOf(n); if (i >= 0) pgrp.splice(i, 1); else pgrp.push(n); setPref("c4.pgrp", pgrp.join(",")); plimit = 25; renderPeople(); }
   else if (a === "popen") { const k = +v, cur = prow[k] !== undefined ? prow[k] : pall; prow[k] = !cur; renderPeopleList(); }
   else if (a === "pexp" || a === "pcol") { pall = a === "pexp"; Object.keys(prow).forEach((k) => delete prow[k]); renderPeopleList(); }
