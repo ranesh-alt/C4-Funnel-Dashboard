@@ -44,6 +44,7 @@ p{margin:0}
 /* right side: last update + refresh, then the brand */
 .sync{display:flex;align-items:center;gap:14px;flex:none;margin-left:auto}
 .upd{display:inline-flex;align-items:center;gap:7px;color:var(--mute);font-size:12.5px;font-weight:600;white-space:nowrap}
+.upd-n{color:var(--faint);font-weight:600}
 .dot-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green2)}
 .dot-live.warn{background:var(--amber);box-shadow:0 0 0 3px var(--amber2)}
 .btn-rf{display:inline-flex;align-items:center;gap:7px;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:13px;height:34px;padding:0 14px;border-radius:9px;transition:transform .1s,filter .15s}
@@ -58,12 +59,12 @@ p{margin:0}
 
 /* ---------- filters: one quiet row of pills ---------- */
 .fbar{position:sticky;top:var(--bar-h);z-index:25;background:rgba(11,21,20,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.fbar-in{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;min-height:54px;padding-top:9px;padding-bottom:9px}
-.fl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.fbar-in{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-height:54px;padding-top:9px;padding-bottom:9px}
+.fl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
 .fico{display:inline-flex;align-items:center;color:var(--faint);margin-right:2px}.fico b{display:none}
 .fico svg{width:14px;height:14px}
 .f{position:relative;display:inline-flex}
-.f select,.fg select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' stroke='%238DA19A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line2);border-radius:99px;color:var(--body);font:inherit;font-size:13px;font-weight:600;height:34px;padding:0 30px 0 14px;max-width:210px;cursor:pointer;text-overflow:ellipsis;transition:border-color .15s,background-color .15s,color .15s}
+.f select,.fg select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' stroke='%238DA19A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line2);border-radius:99px;color:var(--body);font:inherit;font-size:13px;font-weight:600;height:34px;padding:0 30px 0 14px;max-width:185px;cursor:pointer;text-overflow:ellipsis;transition:border-color .15s,background-color .15s,color .15s}
 .f select:hover,.fg:hover{border-color:rgba(255,255,255,.24)}
 .f select:hover{color:var(--ink)}
 .f.on select,.fg.on{border-color:rgba(135,207,150,.55);background-color:var(--green2);color:var(--ink)}
@@ -136,24 +137,29 @@ main.wrap{padding-top:30px;padding-bottom:64px;min-height:70vh}
 .track span{display:block;height:100%;border-radius:99px;transform-origin:left;animation:grow .55s cubic-bezier(.2,.7,.2,1)}
 @keyframes grow{from{transform:scaleX(0)}}
 .lvr .v{text-align:right;font-weight:800;color:var(--ink);font-size:14px}
-.mv{display:flex;flex-direction:column;gap:2px}
-.mvr{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:6px}
-.mvx{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line2);font-weight:800;font-size:15px;line-height:1;transition:transform .2s,color .15s,border-color .15s}
-.mvx:hover{color:var(--ink)}
-.mvx[aria-expanded="true"]{transform:rotate(90deg);color:var(--lime);border-color:rgba(219,227,149,.45)}
-.mvb{display:grid;grid-template-columns:minmax(150px,280px) minmax(0,1fr) 92px 54px;gap:14px;align-items:center;padding:8px;border-radius:var(--r1);width:100%;transition:background-color .12s}
-.mvb:hover{background:var(--s2)}
-.mvr.sub .mvb{padding-left:24px}
-.mvr.sub .mvl{border-left:2px solid var(--line2);padding-left:10px}
-.mvl{display:flex;gap:10px;align-items:baseline;min-width:0}
-.mvl b{font-weight:800;font-size:13px;min-width:34px}
-.mvl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;color:var(--body)}
-.mvt{display:flex;flex-direction:column;gap:3px}
-.mvt span{display:block;height:7px;border-radius:99px;min-width:2px;transform-origin:left;animation:grow .55s cubic-bezier(.2,.7,.2,1)}
-.mvt .then{background:rgba(255,255,255,.16)}
-.mvn{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}.mvn b{color:var(--ink)}
-.mvd{justify-self:end;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;color:var(--mute);background:rgba(255,255,255,.05)}
-.mvd.up{color:var(--green);background:var(--green2)}.mvd.dn{color:var(--red);background:rgba(255,143,156,.12)}
+/* horizontal level chart: label column, plot column with gridlines + axis, value at the bar end */
+.hc{--lab:250px;position:relative;padding-bottom:4px}
+.hgrid{position:absolute;top:0;bottom:26px;left:calc(var(--lab) + 30px);right:44px;pointer-events:none}
+.hg{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.05)}.hg.z{background:rgba(255,255,255,.14)}
+.hr{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:4px}
+.hx{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line2);font-weight:800;font-size:15px;line-height:1;transition:transform .2s,color .15s,border-color .15s;grid-column:1}
+.hx:hover{color:var(--ink)}
+.hx[aria-expanded="true"]{transform:rotate(90deg);color:var(--lime);border-color:rgba(219,227,149,.45)}
+.hb{grid-column:2;display:grid;grid-template-columns:var(--lab) minmax(0,1fr);gap:0;align-items:center;height:34px;border-radius:var(--r1);width:100%;padding-right:44px;transition:background-color .12s}
+.hb:hover{background:rgba(255,255,255,.035)}
+.hl{display:flex;gap:10px;align-items:baseline;min-width:0;padding-left:8px}
+.hl b{font-weight:800;font-size:13px;min-width:32px}
+.hl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--body)}
+.hp{position:relative;height:100%;display:block}
+.hbar{position:absolute;left:0;top:50%;height:18px;margin-top:-9px;border-radius:0 5px 5px 0;min-width:2px;transform-origin:left;animation:grow .55s cubic-bezier(.2,.7,.2,1);transition:filter .12s,opacity .12s}
+.hv{position:absolute;top:50%;transform:translate(8px,-50%);font-size:12px;font-weight:800;color:var(--ink)}
+.hc:hover .hbar{opacity:.72}.hb:hover .hbar{opacity:1;filter:brightness(1.15)}
+.hr.sub .hl{padding-left:22px}.hr.sub .hl b{font-size:12.5px}.hr.sub .hbar{height:12px;margin-top:-6px}
+.hr.sub::before{content:"";position:absolute;left:44px;top:0;bottom:0;width:2px;background:var(--line2);border-radius:2px}
+.hr.dim{opacity:.4}.hr.on .hb{background:var(--green2)}
+.hax{display:grid;grid-template-columns:calc(var(--lab) + 30px) minmax(0,1fr) 44px;height:26px}
+.hat{position:relative;grid-column:2}
+.hat span{position:absolute;top:6px;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--faint)}
 .subhead{display:flex;align-items:center;gap:10px;margin:12px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
 .subhead::after{content:"";flex:1;height:1px;background:var(--line)}
 details.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:var(--r1);font-size:13px;font-weight:700;color:var(--mute)}
@@ -318,7 +324,7 @@ body.dr-on{overflow:hidden}
   .phd{grid-template-columns:1fr}.pright{justify-content:flex-start}
   .covr{grid-template-columns:110px minmax(0,1fr) 80px}
   .vh h1{font-size:23px}
-  .mvb{grid-template-columns:minmax(0,1fr) 74px 46px;gap:8px}.mvt{grid-column:1/-1;grid-row:2}
+  .hc{--lab:52px}.hl span{display:none}.hb,.hgrid{padding-right:36px}.hgrid{right:36px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -560,73 +566,42 @@ function vOverview() {
     ${kpi("Upgrades this " + p.noun, up, `moved up a level · <b class="${up - pu < 0 ? "neg" : ""}">${sgn(up - pu)}</b> vs last ${p.noun}`, `data-act="dr" data-d="${upDr(cur)}"`, null, spark(wk ? ups.slice(1) : ups, "#5DB27A"), "See who →")}
   </div>`;
   const upChart = columns(ups, { p: wk ? { ...p, lab: (j) => (j ? "W" + j : "") } : p, what: "upgrades", color: "#3E9460", colorNow: "#87CF96", dr: (j) => (PR[j] ? upDr(j) : null) });
-  const opts = sinceOpts(); if (!opts.some((o) => o[0] === msince)) msince = 0;
-  const sinceSel = `<label class="f" data-tip="Compare with\\nPick the point in time to compare today's levels against"><select id="msince" aria-label="Compare with">${opts.map((o) => `<option value="${o[0]}"${o[0] === msince ? " selected" : ""}>Since ${esc(o[1])}</option>`).join("")}</select></label>`;
   return `<div class="view">
     <div class="vh"><div><p class="crumb">Overview</p><h1>${scopeTitle()}</h1><p class="sub">${scopeSub(n)}</p></div></div>
     ${tiles}
     <div class="grid2 w64">
-      ${card("Where our POCs are today", "Each POC's level right now. Click a level to see the POCs at it.", levelBars() + defs())}
+      ${card("Where our POCs are today", "Each POC's level right now, as of week " + curW + ".", levelBars() + defs())}
       ${card("Upgrades each " + p.noun, wk ? "POCs that moved up one or more levels, counted once in the week it happened." : "POCs that ended the month at a higher level than they started it.", upChart + `<p class="hint">Click a bar to see who moved, and from which level to which</p>`)}
-    </div>
-    <div class="stack" style="margin-top:16px">
-      ${card("Level movements", "How many POCs sat at each level then, and how many sit there now. Open L3 to split it into L3a, L3b and L3c. Click a row to see who moved in and out.", movement(), sinceSel)}
     </div>
     <p class="foot">Levels come from each tracker: the start level, carried forward by the weekly columns (W1 to W13), with “Current level” as today's level. Read from the five tracker tabs every 5 minutes; nothing is ever written back.</p>
   </div>`;
 }
-let msince = 0, l3open = false;
-function sinceOpts() {
-  const o = [[0, "start of season (1 Nov)"]];
-  if (grain === "week") for (let j = 1; j < curW; j++) o.push([j, "end of week " + j + (j === curW - 1 ? " (last week)" : "")]);
-  else for (let m = 0; m < curM; m++) o.push([lastWk(m), "end of " + MONTHS[m].l + (m === curM - 1 ? " (last month)" : "")]);
-  return o;
-}
-function movement() {
-  const a = msince, b = curW, since = (sinceOpts().find((o) => o[0] === a) || [0, "start of season (1 Nov)"])[1];
-  const L3 = ["L3a", "L3b", "L3c"];
-  const defsM = [{ k: "L1" }, { k: "L2" }, { k: "L3", set: L3, grp: true }].concat(l3open ? L3.map((k) => ({ k, sub: true })) : [], [{ k: "L4" }, { k: "L5" }, { k: "L6" }, { k: "L7" }, { k: "NONE" }]);
-  const rows = defsM.map((d) => {
-    const isIn = d.k === "NONE" ? (c) => !c : d.set ? (c) => d.set.indexOf(c) >= 0 : (c) => c === d.k;
-    const then = IK.filter((i) => isIn(SA[i][a])).length, now = IK.filter((i) => isIn(SA[i][b])).length;
-    const inI = IK.filter((i) => !isIn(SA[i][a]) && isIn(SA[i][b])), outI = IK.filter((i) => isIn(SA[i][a]) && !isIn(SA[i][b]));
-    const from = {}; inI.forEach((i) => { const f = SA[i][a] || "no level"; from[f] = (from[f] || 0) + 1; });
-    const top = Object.keys(from).sort((x, y) => from[y] - from[x]).slice(0, 3).map((f) => "from " + f + ": " + from[f]).join(" · ");
-    const name = d.k === "NONE" ? "No level yet" : d.grp ? "Trusted connects: L3a + L3b + L3c" : LSHORT[d.k];
-    const color = d.k === "NONE" ? "#4B6760" : d.grp ? LV9.L3b : LV9[d.k];
-    return { ...d, then, now, inI, outI, top, name, color };
-  });
-  const max = Math.max(1, ...rows.map((r) => Math.max(r.then, r.now)));
-  const html = rows.map((r) => {
-    const dlt = r.now - r.then, code = r.k === "NONE" ? "—" : r.k;
-    const id = dr({ kicker: "Level movements · since " + since, title: (r.k === "NONE" ? "No level" : r.k) + " · " + r.inI.length + " moved in, " + r.outI.length + " moved out", sub: r.name, idx: r.inI.concat(r.outI), extra: (i) => `${SA[i][a] || "No level"} → ${SA[i][b] || "No level"}`, empty: "Nobody moved in or out of this level since then." });
-    const tip = `${r.k === "NONE" ? "No level yet" : r.k + " · " + r.name}\nSince ${since}: ${r.then} → now ${r.now} (${sgn(dlt)})\n${r.inI.length} moved in, ${r.outI.length} moved out${r.top ? "\nMoved in " + r.top : ""}\nClick to see who`;
-    return `<div class="mvr${r.sub ? " sub" : ""}">${r.grp ? `<button class="mvx" data-act="l3tog" aria-expanded="${l3open}" data-tip="${l3open ? "Hide L3a, L3b, L3c" : "Show L3a, L3b, L3c"}" aria-label="${l3open ? "Hide" : "Show"} L3a, L3b and L3c">›</button>` : `<span></span>`}
-      <button class="mvb" data-act="dr" data-d="${id}" data-tip="${esc(tip)}"><span class="mvl"><b style="color:${r.k === "NONE" ? "var(--mute)" : r.color}">${code}</b><span>${esc(r.name)}</span></span>
-      <span class="mvt"><span class="then" style="width:${((r.then / max) * 100).toFixed(1)}%"></span><span class="now" style="width:${((r.now / max) * 100).toFixed(1)}%;background:${r.color}"></span></span>
-      <span class="mvn">${r.then} → <b>${r.now}</b></span><span class="mvd${dlt > 0 ? " up" : dlt < 0 ? " dn" : ""}">${sgn(dlt)}</span></button></div>`;
-  }).join("");
-  return `<div class="mv">${html}</div><div class="legend"><span><i style="background:rgba(255,255,255,.22)"></i>Then: ${esc(since)}</span><span><i style="background:var(--green)"></i>Now: week ${curW}</span><span>Change shown on the right</span></div>`;
-}
+let l3open = false;
 let lmore = false;
 function levelBars() {
-  const t = tally(SK.map((s) => s[curW])), none = FK.length - t.total, total = FK.length || 1;
-  const max = Math.max(1, none, ...KEYS.map((k) => t[k]));
-  const row = (k, v) => {
-    const isNone = k === "NONE", c = isNone ? "#4B6760" : LV9[k], name = isNone ? "No level yet" : LSHORT[k];
-    const on = lvl === k, dim = lvl !== "ALL" && !matchSel(lvl, isNone ? null : k);
-    const idx = IK.filter((i) => (isNone ? !SA[i][curW] : SA[i][curW] === k));
-    const id = dr({ kicker: "Where our POCs are today", title: plural(idx.length, "POC") + " · " + (isNone ? "No level yet" : LNAME[k]), sub: isNone ? "The tracker has no level for these POCs yet." : LDEF[k], idx, filt: k, extra: (i) => (SA[i][0] ? "Start " + SA[i][0] : "No start level") + (SA[i][curW] ? " → now " + SA[i][curW] : ""), empty: "No POC is at this level right now." });
-    return `<button class="lvr${dim ? " dim" : ""}" data-act="dr" data-d="${id}" aria-pressed="${on}" data-tip="${esc(`${isNone ? "No level yet" : LNAME[k]}\n${v} POCs · ${pct(v, total)}% of ${total}${isNone ? "\nThe tracker has no level for these POCs." : "\n" + LDEF[k]}\nClick to see who`)}"><span class="c" style="color:${isNone ? "var(--mute)" : c}">${isNone ? "—" : k}</span><span class="nm">${esc(name)}</span><span class="track"><span style="width:${((v / max) * 100).toFixed(1)}%;background:${c}"></span></span><span class="v">${v}</span></button>`;
-  };
-  const moreN = MORE.reduce((s, k) => s + t[k], 0);
-  return `<div class="lvs">
-    <div class="subhead">Building trust</div>${["L1", "L2"].map((k) => row(k, t[k])).join("")}
-    <div class="subhead">Trusted connects · L3</div>${["L3a", "L3b", "L3c"].map((k) => row(k, t[k])).join("")}
-    <div class="subhead">Inner circle and hiring intent</div>${["L4", "L5"].map((k) => row(k, t[k])).join("")}
-    ${none > 0 ? `<div class="subhead">Not levelled</div>` + row("NONE", none) : ""}
-    <details class="more" id="lmore"${lmore || MORE.indexOf(lvl) >= 0 ? " open" : ""}><summary><span class="chev">›</span>More levels · hiring season (L6, L7)<b>${moreN}</b></summary>${MORE.map((k) => row(k, t[k])).join("")}</details>
-  </div>`;
+  const now = (i) => SA[i][curW], total = FK.length || 1, L3 = ["L3a", "L3b", "L3c"];
+  const defsR = [{ k: "L1" }, { k: "L2" }, { k: "L3", set: L3, grp: true }].concat(l3open ? L3.map((k) => ({ k, sub: true })) : [], ["L4", "L5", "L6", "L7"].map((k) => ({ k })), [{ k: "NONE" }]);
+  const rows = defsR.map((d) => {
+    const isIn = d.k === "NONE" ? (c) => !c : d.set ? (c) => d.set.indexOf(c) >= 0 : (c) => c === d.k;
+    const idx = IK.filter((i) => isIn(now(i)));
+    return { ...d, idx, v: idx.length, color: d.k === "NONE" ? "#4B6760" : d.grp ? LV9.L3b : LV9[d.k], name: d.k === "NONE" ? "No level yet" : d.grp ? "Trusted connects (L3a–c)" : LSHORT[d.k] };
+  });
+  const hmax = Math.max(1, ...rows.filter((r) => !r.sub).map((r) => r.v)), hstep = [1, 2, 5, 10, 20, 25, 50, 100, 200].find((x) => hmax / x <= 5) || 500, tk = []; for (let v = 0; v <= Math.ceil(hmax / hstep) * hstep; v += hstep) tk.push(v); const top = tk[tk.length - 1], X = (v) => ((v / top) * 100).toFixed(2) + "%";
+  const body = rows.map((r) => {
+    const code = r.k === "NONE" ? "—" : r.k, full = r.k === "NONE" ? "No level yet" : r.grp ? "L3 · Trusted connects (L3a + L3b + L3c)" : LNAME[r.k];
+    const on = lvl === r.k, dim = lvl !== "ALL" && !(r.grp ? L3.some((k) => matchSel(lvl, k)) : matchSel(lvl, r.k === "NONE" ? null : r.k));
+    const id = dr({ kicker: "Where our POCs are today", title: plural(r.v, "POC") + " · " + full, sub: r.k === "NONE" ? "The tracker has no level for these POCs yet." : r.grp ? "Hired from Mesa, met in person, or gave Mesa something concrete (mentor, BSL, AI Labs, internship)." : LDEF[r.k], idx: r.idx, filt: r.grp ? null : r.k, extra: (i) => (SA[i][0] ? "Start " + SA[i][0] : "No start level") + (now(i) ? " → now " + now(i) : ""), empty: "No POC is at this level right now." });
+    const tip = `${full}\n${r.v} POCs · ${pct(r.v, total)}% of ${total}${r.grp ? "\n" + L3.map((k) => k + " " + IK.filter((i) => now(i) === k).length).join(" · ") : r.k === "NONE" ? "" : "\n" + LDEF[r.k]}\nClick to see who`;
+    const tog = r.grp ? `<button class="hx" data-act="l3tog" aria-expanded="${l3open}" aria-label="${l3open ? "Hide" : "Show"} L3a, L3b and L3c" data-tip="${l3open ? "Hide L3a, L3b, L3c" : "Split into L3a, L3b, L3c"}">›</button>` : "";
+    return `<div class="hr${r.sub ? " sub" : ""}${r.grp ? " grp" : ""}${dim ? " dim" : ""}${on ? " on" : ""}">${tog}
+      <button class="hb" data-act="dr" data-d="${id}" data-tip="${esc(tip)}" aria-label="${esc(full + ": " + r.v + " POCs")}">
+        <span class="hl"><b style="color:${r.k === "NONE" ? "var(--mute)" : r.color}">${code}</b><span>${esc(r.name)}</span></span>
+        <span class="hp"><span class="hbar" style="width:${X(r.v)};background:${r.color}"></span><span class="hv" style="left:${X(r.v)}">${r.v}</span></span>
+      </button></div>`;
+  }).join("");
+  const grid = tk.map((v) => `<span class="hg${v ? "" : " z"}" style="left:${X(v)}"></span>`).join("");
+  const axis = tk.map((v) => `<span style="left:${X(v)}">${v}</span>`).join("");
+  return `<div class="hc"><div class="hgrid">${grid}</div>${body}<div class="hax"><span></span><span class="hat">${axis}</span></div></div><p class="hint">Click a bar to see who is at that level · open L3 for L3a, L3b and L3c</p>`;
 }
 function defs() {
   return `<details class="more"><summary><span class="chev">›</span>What each level means</summary><dl class="defs">${KEYS.map((k) => `<div><dt style="color:${LV9[k]}">${k}</dt><dd><b>${esc(LSHORT[k])}.</b> ${esc(LDEF[k])}</dd></div>`).join("")}</dl></details>`;
@@ -800,7 +775,7 @@ function updTime(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLoca
 function renderBar() {
   $("#views").innerHTML = VIEWS.map((v) => `<button role="tab" data-act="view" data-v="${v}" aria-selected="${view === v}">${VLAB[v]}</button>`).join("");
   const stale = D && msg && msg.k === "warn";
-  $("#sync").innerHTML = `${D && D.builtAt ? `<span class="upd" data-tip="${esc("Last updated " + updTime(D.builtAt) + "\nThe numbers refresh by themselves every 5 minutes" + (stale ? "\nThe automatic update looks stuck" : ""))}"><span class="dot-live${stale ? " warn" : ""}"></span>${esc(updTime(D.builtAt))}</span>` : ""}<button class="btn-rf${busy ? " spin" : ""}" data-act="refresh"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.6h-3.6"/></svg>${busy ? "Refreshing" : "Refresh"}</button>`;
+  $("#sync").innerHTML = `${D && D.builtAt ? `<span class="upd" data-tip="${esc("Last updated " + updTime(D.builtAt) + "\nThe numbers refresh by themselves every 5 minutes" + (stale ? "\nThe automatic update looks stuck" : ""))}"><span class="dot-live${stale ? " warn" : ""}"></span>Updated ${esc(updTime(D.builtAt))}<span class="upd-n">· auto every 5 min</span></span>` : ""}`;
 }
 function renderFilters() {
   if (view === "internal") { $("#filters").innerHTML = `<span class="fico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg></span><p class="fnote">Internal always shows the whole team, so filters are off here.</p>`; return; }
@@ -863,13 +838,12 @@ document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-act]"); if (!t) return;
   const a = t.dataset.act, v = t.dataset.v;
   if (a === "view") { e.preventDefault(); go(v); }
-  else if (a === "refresh") load(true);
   else if (a === "lvl") setF(() => { lvl = lvl === v ? "ALL" : v; });
   else if (a === "sp") setF(() => { kam = kam === v ? "ALL" : v; });
   else if (a === "cell") { if (!popen) { popen = true; setPref("c4.plist.open", "1"); } setF(() => { kam = t.dataset.k; lvl = v; }); setTimeout(toList, 60); }
   else if (a === "reset") setF(() => { kam = "ALL"; mk = "ALL"; lvl = "ALL"; loc = "ALL"; });
   else if (a === "by") { locBy = v === "startup" ? "startup" : "poc"; setPref("c4.locby", locBy); setF(() => { if (loc !== "ALL" && !A.some((r) => LKey(r) === loc)) loc = "ALL"; }); }
-  else if (a === "grain") { grain = v === "month" ? "month" : "week"; setPref("c4.grain", grain); msince = 0; render(true); }
+  else if (a === "grain") { grain = v === "month" ? "month" : "week"; setPref("c4.grain", grain); render(true); }
   else if (a === "l3tog") { l3open = !l3open; render(true); }
   else if (a === "dr") openDrawer(DR[t.dataset.d]);
   else if (a === "close") closeDrawer();
@@ -885,7 +859,6 @@ document.addEventListener("change", (e) => {
   const id = e.target.id, v = e.target.value;
   if (id === "kamsel") setF(() => { kam = v; }); else if (id === "mksel") setF(() => { mk = v; });
   else if (id === "lvlsel") setF(() => { lvl = v; }); else if (id === "locsel") setF(() => { loc = v; });
-  else if (id === "msince") { msince = +v; render(true); }
   else if (id === "psort") { psort = v; plimit = 25; renderPeopleList(); }
 });
 document.addEventListener("input", (e) => {
@@ -920,7 +893,9 @@ function load(manual) {
     .then((data) => {
       busy = false; loadedAt = new Date();
       if (!data.rows || !data.rows.length) { D = null; $("#filters").innerHTML = ""; $("#views").innerHTML = ""; $("#sync").innerHTML = ""; $("#main").innerHTML = `<section class="card"><h2>No data yet</h2><p class="fnote">The first update from the trackers has not run yet. This page fills in by itself within a few minutes.</p></section>`; return; }
-      D = data; msg = staleMsg(D); render(!!manual); if (manual && pstate === "ready") loadPeople(true);
+      const same = D && D.builtAt === data.builtAt, m2 = staleMsg(data);
+      if (same && !manual) { if (!!m2 !== !!msg) { msg = m2; render(true); } else renderBar(); return; }
+      const had = !!D; D = data; msg = m2; render(had || !!manual); if (had && pstate === "ready") loadPeople(true);
     })
     .catch((err) => {
       busy = false;
@@ -931,8 +906,8 @@ function load(manual) {
 }
 readHash();
 load(false);
-setInterval(() => { if (!document.hidden) { load(false); if (pstate === "ready") loadPeople(true); } }, 5 * 60 * 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && loadedAt && Date.now() - loadedAt > 60000) load(false); });
+setInterval(() => { if (!document.hidden) load(false); }, 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && loadedAt && Date.now() - loadedAt > 30000) load(false); });
 })();
 </script>
 </body>
