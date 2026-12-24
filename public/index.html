@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 :focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
 h1,h2,h3{color:var(--ink);margin:0;text-wrap:balance}
 p{margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- top bar ---------- */
@@ -60,10 +60,10 @@ p{margin:0}
 .fbar{position:sticky;top:var(--bar-h);z-index:25;background:rgba(11,21,20,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .fbar-in{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;min-height:54px;padding-top:9px;padding-bottom:9px}
 .fl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
-.fico{display:inline-flex;align-items:center;gap:7px;color:var(--faint);font-size:12.5px;font-weight:700;margin-right:4px}
+.fico{display:inline-flex;align-items:center;color:var(--faint);margin-right:2px}.fico b{display:none}
 .fico svg{width:14px;height:14px}
 .f{position:relative;display:inline-flex}
-.f select,.fg select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' stroke='%238DA19A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line2);border-radius:99px;color:var(--body);font:inherit;font-size:13px;font-weight:600;height:34px;padding:0 30px 0 14px;max-width:260px;cursor:pointer;text-overflow:ellipsis;transition:border-color .15s,background-color .15s,color .15s}
+.f select,.fg select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' stroke='%238DA19A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line2);border-radius:99px;color:var(--body);font:inherit;font-size:13px;font-weight:600;height:34px;padding:0 30px 0 14px;max-width:210px;cursor:pointer;text-overflow:ellipsis;transition:border-color .15s,background-color .15s,color .15s}
 .f select:hover,.fg:hover{border-color:rgba(255,255,255,.24)}
 .f select:hover{color:var(--ink)}
 .f.on select,.fg.on{border-color:rgba(135,207,150,.55);background-color:var(--green2);color:var(--ink)}
@@ -136,6 +136,24 @@ main.wrap{padding-top:30px;padding-bottom:64px;min-height:70vh}
 .track span{display:block;height:100%;border-radius:99px;transform-origin:left;animation:grow .55s cubic-bezier(.2,.7,.2,1)}
 @keyframes grow{from{transform:scaleX(0)}}
 .lvr .v{text-align:right;font-weight:800;color:var(--ink);font-size:14px}
+.mv{display:flex;flex-direction:column;gap:2px}
+.mvr{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:6px}
+.mvx{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--mute);border:1px solid var(--line2);font-weight:800;font-size:15px;line-height:1;transition:transform .2s,color .15s,border-color .15s}
+.mvx:hover{color:var(--ink)}
+.mvx[aria-expanded="true"]{transform:rotate(90deg);color:var(--lime);border-color:rgba(219,227,149,.45)}
+.mvb{display:grid;grid-template-columns:minmax(150px,280px) minmax(0,1fr) 92px 54px;gap:14px;align-items:center;padding:8px;border-radius:var(--r1);width:100%;transition:background-color .12s}
+.mvb:hover{background:var(--s2)}
+.mvr.sub .mvb{padding-left:24px}
+.mvr.sub .mvl{border-left:2px solid var(--line2);padding-left:10px}
+.mvl{display:flex;gap:10px;align-items:baseline;min-width:0}
+.mvl b{font-weight:800;font-size:13px;min-width:34px}
+.mvl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;color:var(--body)}
+.mvt{display:flex;flex-direction:column;gap:3px}
+.mvt span{display:block;height:7px;border-radius:99px;min-width:2px;transform-origin:left;animation:grow .55s cubic-bezier(.2,.7,.2,1)}
+.mvt .then{background:rgba(255,255,255,.16)}
+.mvn{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}.mvn b{color:var(--ink)}
+.mvd{justify-self:end;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;color:var(--mute);background:rgba(255,255,255,.05)}
+.mvd.up{color:var(--green);background:var(--green2)}.mvd.dn{color:var(--red);background:rgba(255,143,156,.12)}
 .subhead{display:flex;align-items:center;gap:10px;margin:12px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
 .subhead::after{content:"";flex:1;height:1px;background:var(--line)}
 details.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:var(--r1);font-size:13px;font-weight:700;color:var(--mute)}
@@ -300,6 +318,7 @@ body.dr-on{overflow:hidden}
   .phd{grid-template-columns:1fr}.pright{justify-content:flex-start}
   .covr{grid-template-columns:110px minmax(0,1fr) 80px}
   .vh h1{font-size:23px}
+  .mvb{grid-template-columns:minmax(0,1fr) 74px 46px;gap:8px}.mvt{grid-column:1/-1;grid-row:2}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -379,13 +398,14 @@ const TRUST = ["L3a", "L3b", "L3c", "L4", "L5", "L6", "L7"], INNER = ["L4", "L5"
 const KC = { Vinay: "#4C9BF0", Aditi: "#EE7A3E", Vijaylakshmi: "#1DB898", Firdose: "#DDA019", Apoorva: "#E6609A", Unassigned: "#8C9C97" };
 const kc = (n) => KC[n] || "#8C9C97";
 const spName = (k) => (k === "Vijaylakshmi" ? "Vijaylakshmi (VJ)" : k);
-const NOMAP = "Not mapped yet", MK_ORDER = ["Ranesh", "Ritushri", "Bhuvna"];
+const NOMAP = "Not mapped yet", MK_ORDER = ["Ranesh", "Ritushri", "Bhuvna", "Apoorva"], KAM_NAMES = MK_ORDER.slice();
+const hasKAM = () => A.some((r) => r.m);
 const mkOf = (r) => r.m || NOMAP;
 let MKS = [];
 function mkList() {
-  const s = {}; A.forEach((r) => { if (r.m) s[r.m] = 1; });
+  const s = {}; KAM_NAMES.forEach((k) => { s[k] = 1; }); A.forEach((r) => { if (r.m) s[r.m] = 1; });
   const L = Object.keys(s).sort((a, b) => (MK_ORDER.indexOf(a) + 1 || 99) - (MK_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
-  if (L.length && A.some((r) => !r.m)) L.push(NOMAP);
+  if (hasKAM() && A.some((r) => !r.m)) L.push(NOMAP);
   return L;
 }
 function matchSel(sel, code) { return sel === "ALL" ? true : sel === "TRUST" ? TRUST.indexOf(code) >= 0 : sel === "INNER" ? INNER.indexOf(code) >= 0 : sel === "NONE" ? !code : code === sel; }
@@ -517,28 +537,76 @@ function scopeSub(n) {
 }
 
 /* ================= VIEW 1: OVERVIEW ================= */
+// Periods for the current grain, as [from, to] week indexes. Weekly: the week vs the week before. Monthly: end of the month vs end of the month before (November vs the start level).
+function periods() {
+  const out = [];
+  if (grain === "week") for (let j = 0; j <= curW; j++) out.push(j ? [j - 1, j] : null);
+  else for (let m = 0; m <= curM; m++) out.push([m ? lastWk(m - 1) : 0, lastWk(m)]);
+  return out;
+}
+const upBetween = (s, a, b) => !!(s[a] && s[b] && RANKK.indexOf(s[b]) > RANKK.indexOf(s[a]));
 function vOverview() {
-  const t = tally(SF.map((s) => s[curW])), n = F.length, mv = moves(SF, curW), up = mv.up[curW] || 0, pu = curW > 1 ? mv.up[curW - 1] : 0;
-  const trS = [], inS = []; for (let j = 0; j <= curW; j++) { trS.push(SF.filter((s) => TRUST.indexOf(s[j]) >= 0).length); inS.push(SF.filter((s) => INNER.indexOf(s[j]) >= 0).length); }
-  const upIdx = (j) => IF.filter((i) => movedUp(SA[i], j));
-  const upDr = (j) => dr({ kicker: "Upgrades · " + PW().long(j), title: plural(upIdx(j).length, "POC") + " moved up", sub: scopeTitle().replace(/&amp;/g, "&") + (lvl === "ALL" ? "" : " · " + lvlLabel(lvl)), idx: upIdx(j), extra: (i) => `${SA[i][j - 1]} → ${SA[i][j]}`, empty: "Nobody moved up in this week." });
+  const t = tally(SF.map((s) => s[curW])), n = F.length, p = P(), PR = periods(), wk = grain === "week", cur = p.cur;
+  const upIdx = (j) => (PR[j] ? IF.filter((i) => upBetween(SA[i], PR[j][0], PR[j][1])) : []);
+  const ups = PR.map((x, j) => upIdx(j).length), up = ups[cur] || 0, pu = cur > 0 ? ups[cur - 1] || 0 : 0;
+  const trS = [], inS = []; for (let j = 0; j <= cur; j++) { const w = p.wk(j); trS.push(SF.filter((s) => TRUST.indexOf(s[w]) >= 0).length); inS.push(SF.filter((s) => INNER.indexOf(s[w]) >= 0).length); }
+  const upDr = (j) => dr({ kicker: "Upgrades · " + p.long(j), title: plural(upIdx(j).length, "POC") + " moved up", sub: scopeTitle().replace(/&amp;/g, "&") + (lvl === "ALL" ? "" : " · " + lvlLabel(lvl)), idx: upIdx(j), extra: (i) => `${SA[i][PR[j][0]]} → ${SA[i][PR[j][1]]}`, empty: "Nobody moved up in this " + p.noun + "." });
   const kpi = (label, v, foot, act, pressed, sp, actLabel, extra) => `<button class="kpi" ${act} ${pressed != null ? `aria-pressed="${pressed}"` : ""}>${sp || ""}<div class="kl">${label}</div><div class="kv">${v}</div><div class="kf">${foot}</div><span class="act">${actLabel}</span>${extra || ""}</button>`;
-  const dTr = trS.length > 1 ? trS[curW] - trS[curW - 1] : 0;
+  const dTr = trS.length > 1 ? trS[cur] - trS[cur - 1] : 0;
   const tiles = `<div class="kpis">
     ${kpi("POCs on this list", n, lvl === "ALL" ? `${t.total} have a level` : `${pct(n, FK.length)}% of ${FK.length}`, `data-act="dr" data-d="${dr({ kicker: "On this list", title: plural(n, "POC"), sub: "Everyone in the current filters", idx: IF.slice() })}"`, null, "", "See all →")}
-    ${kpi("Trusted connects", t.trusted, `L3 and above · <b class="${dTr < 0 ? "neg" : ""}">${sgn(dTr)}</b> this week`, `data-act="lvl" data-v="TRUST"`, lvl === "TRUST", spark(trS, "#87CF96"), lvl === "TRUST" ? "Filtering · clear" : "Filter →")}
+    ${kpi("Trusted connects", t.trusted, `L3 and above · <b class="${dTr < 0 ? "neg" : ""}">${sgn(dTr)}</b> this ${p.noun}`, `data-act="lvl" data-v="TRUST"`, lvl === "TRUST", spark(trS, "#87CF96"), lvl === "TRUST" ? "Filtering · clear" : "Filter →")}
     ${kpi("Inner circle", t.inner, `L4 and above · ${pct(t.inner, n)}% of list`, `data-act="lvl" data-v="INNER"`, lvl === "INNER", spark(inS, "#DBE395"), lvl === "INNER" ? "Filtering · clear" : "Filter →")}
-    ${kpi("Upgrades this week", up, `moved up a level · <b class="${up - pu < 0 ? "neg" : ""}">${sgn(up - pu)}</b> vs last week`, `data-act="dr" data-d="${upDr(curW)}"`, null, spark(mv.up.slice(1), "#5DB27A"), "See who →")}
+    ${kpi("Upgrades this " + p.noun, up, `moved up a level · <b class="${up - pu < 0 ? "neg" : ""}">${sgn(up - pu)}</b> vs last ${p.noun}`, `data-act="dr" data-d="${upDr(cur)}"`, null, spark(wk ? ups.slice(1) : ups, "#5DB27A"), "See who →")}
   </div>`;
+  const upChart = columns(ups, { p: wk ? { ...p, lab: (j) => (j ? "W" + j : "") } : p, what: "upgrades", color: "#3E9460", colorNow: "#87CF96", dr: (j) => (PR[j] ? upDr(j) : null) });
+  const opts = sinceOpts(); if (!opts.some((o) => o[0] === msince)) msince = 0;
+  const sinceSel = `<label class="f" data-tip="Compare with\\nPick the point in time to compare today's levels against"><select id="msince" aria-label="Compare with">${opts.map((o) => `<option value="${o[0]}"${o[0] === msince ? " selected" : ""}>Since ${esc(o[1])}</option>`).join("")}</select></label>`;
   return `<div class="view">
     <div class="vh"><div><p class="crumb">Overview</p><h1>${scopeTitle()}</h1><p class="sub">${scopeSub(n)}</p></div></div>
     ${tiles}
     <div class="grid2 w64">
       ${card("Where our POCs are today", "Each POC's level right now. Click a level to see the POCs at it.", levelBars() + defs())}
-      ${card("Upgrades each week", `POCs that moved up one or more levels, counted once in the week it happened.`, columns(mv.up.slice(0, curW + 1).map((v, j) => (j ? v : 0)), { p: { ...PW(), lab: (j) => (j ? "W" + j : "") }, what: "upgrades", color: "#3E9460", colorNow: "#87CF96", dr: (j) => (j ? upDr(j) : null) }) + `<p class="hint">Click a bar to see who moved, and from which level to which</p>`)}
+      ${card("Upgrades each " + p.noun, wk ? "POCs that moved up one or more levels, counted once in the week it happened." : "POCs that ended the month at a higher level than they started it.", upChart + `<p class="hint">Click a bar to see who moved, and from which level to which</p>`)}
+    </div>
+    <div class="stack" style="margin-top:16px">
+      ${card("Level movements", "How many POCs sat at each level then, and how many sit there now. Open L3 to split it into L3a, L3b and L3c. Click a row to see who moved in and out.", movement(), sinceSel)}
     </div>
     <p class="foot">Levels come from each tracker: the start level, carried forward by the weekly columns (W1 to W13), with “Current level” as today's level. Read from the five tracker tabs every 5 minutes; nothing is ever written back.</p>
   </div>`;
+}
+let msince = 0, l3open = false;
+function sinceOpts() {
+  const o = [[0, "start of season (1 Nov)"]];
+  if (grain === "week") for (let j = 1; j < curW; j++) o.push([j, "end of week " + j + (j === curW - 1 ? " (last week)" : "")]);
+  else for (let m = 0; m < curM; m++) o.push([lastWk(m), "end of " + MONTHS[m].l + (m === curM - 1 ? " (last month)" : "")]);
+  return o;
+}
+function movement() {
+  const a = msince, b = curW, since = (sinceOpts().find((o) => o[0] === a) || [0, "start of season (1 Nov)"])[1];
+  const L3 = ["L3a", "L3b", "L3c"];
+  const defsM = [{ k: "L1" }, { k: "L2" }, { k: "L3", set: L3, grp: true }].concat(l3open ? L3.map((k) => ({ k, sub: true })) : [], [{ k: "L4" }, { k: "L5" }, { k: "L6" }, { k: "L7" }, { k: "NONE" }]);
+  const rows = defsM.map((d) => {
+    const isIn = d.k === "NONE" ? (c) => !c : d.set ? (c) => d.set.indexOf(c) >= 0 : (c) => c === d.k;
+    const then = IK.filter((i) => isIn(SA[i][a])).length, now = IK.filter((i) => isIn(SA[i][b])).length;
+    const inI = IK.filter((i) => !isIn(SA[i][a]) && isIn(SA[i][b])), outI = IK.filter((i) => isIn(SA[i][a]) && !isIn(SA[i][b]));
+    const from = {}; inI.forEach((i) => { const f = SA[i][a] || "no level"; from[f] = (from[f] || 0) + 1; });
+    const top = Object.keys(from).sort((x, y) => from[y] - from[x]).slice(0, 3).map((f) => "from " + f + ": " + from[f]).join(" · ");
+    const name = d.k === "NONE" ? "No level yet" : d.grp ? "Trusted connects: L3a + L3b + L3c" : LSHORT[d.k];
+    const color = d.k === "NONE" ? "#4B6760" : d.grp ? LV9.L3b : LV9[d.k];
+    return { ...d, then, now, inI, outI, top, name, color };
+  });
+  const max = Math.max(1, ...rows.map((r) => Math.max(r.then, r.now)));
+  const html = rows.map((r) => {
+    const dlt = r.now - r.then, code = r.k === "NONE" ? "—" : r.k;
+    const id = dr({ kicker: "Level movements · since " + since, title: (r.k === "NONE" ? "No level" : r.k) + " · " + r.inI.length + " moved in, " + r.outI.length + " moved out", sub: r.name, idx: r.inI.concat(r.outI), extra: (i) => `${SA[i][a] || "No level"} → ${SA[i][b] || "No level"}`, empty: "Nobody moved in or out of this level since then." });
+    const tip = `${r.k === "NONE" ? "No level yet" : r.k + " · " + r.name}\nSince ${since}: ${r.then} → now ${r.now} (${sgn(dlt)})\n${r.inI.length} moved in, ${r.outI.length} moved out${r.top ? "\nMoved in " + r.top : ""}\nClick to see who`;
+    return `<div class="mvr${r.sub ? " sub" : ""}">${r.grp ? `<button class="mvx" data-act="l3tog" aria-expanded="${l3open}" data-tip="${l3open ? "Hide L3a, L3b, L3c" : "Show L3a, L3b, L3c"}" aria-label="${l3open ? "Hide" : "Show"} L3a, L3b and L3c">›</button>` : `<span></span>`}
+      <button class="mvb" data-act="dr" data-d="${id}" data-tip="${esc(tip)}"><span class="mvl"><b style="color:${r.k === "NONE" ? "var(--mute)" : r.color}">${code}</b><span>${esc(r.name)}</span></span>
+      <span class="mvt"><span class="then" style="width:${((r.then / max) * 100).toFixed(1)}%"></span><span class="now" style="width:${((r.now / max) * 100).toFixed(1)}%;background:${r.color}"></span></span>
+      <span class="mvn">${r.then} → <b>${r.now}</b></span><span class="mvd${dlt > 0 ? " up" : dlt < 0 ? " dn" : ""}">${sgn(dlt)}</span></button></div>`;
+  }).join("");
+  return `<div class="mv">${html}</div><div class="legend"><span><i style="background:rgba(255,255,255,.22)"></i>Then: ${esc(since)}</span><span><i style="background:var(--green)"></i>Now: week ${curW}</span><span>Change shown on the right</span></div>`;
 }
 let lmore = false;
 function levelBars() {
@@ -570,12 +638,11 @@ function vPocs() {
   for (let i = 0; i <= p.cur; i++) ser.push(SK.filter((s) => matchSel(want, s[p.wk(i)])).length);
   const short = want === "TRUST" ? "Trusted connects (L3+)" : want === "INNER" ? "Inner circle (L4+)" : want === "NONE" ? "POCs with no level" : "POCs at " + want;
   const atDr = (j) => { const w = p.wk(j), idx = IK.filter((i) => matchSel(want, SA[i][w])); return dr({ kicker: short + " · " + p.long(j), title: plural(idx.length, "POC"), sub: "Level at the end of " + p.long(j), idx, extra: (i) => SA[i][w] || "" }); };
-  const seg = `<div class="seg" role="group" aria-label="Weekly or monthly"><button data-act="grain" data-v="week" aria-pressed="${grain === "week"}">Weekly</button><button data-act="grain" data-v="month" aria-pressed="${grain === "month"}">Monthly</button></div>`;
   return `<div class="view">
     <div class="vh"><div><p class="crumb">POC-wise</p><h1>${scopeTitle()}</h1><p class="sub">${scopeSub(F.length)}</p></div></div>
     <div class="stack">
       ${card("Each Sourcing POC, level by level", "Click a number to open exactly those POCs below. Click a name or a level heading to filter by it.", `<div class="mx-wrap">${matrix()}</div>`)}
-      ${card(`${short} over time`, `How many ${want === "TRUST" ? "trusted connects" : "of these POCs"} there were at the end of each ${p.noun}. Click a column to see who.`, columns(ser, { p, W: 1120, H: 230, what: "POCs", color: "#6F9E86", colorNow: "#87CF96", dr: atDr }), seg)}
+      ${card(`${short} over time`, `How many ${want === "TRUST" ? "trusted connects" : "of these POCs"} there were at the end of each ${p.noun}. Click a column to see who.`, columns(ser, { p, W: 1120, H: 230, what: "POCs", color: "#6F9E86", colorNow: "#87CF96", dr: atDr }))}
       <section class="card${popen ? "" : " shut"}" id="plist-card"><button class="ctog" data-act="ptog" aria-expanded="${popen}" aria-controls="plist-wrap"><span><h2>POC list</h2><p>${popen ? "Everyone in the filters above. Click a person to read all their notes." : "Everyone in the filters above. Click to open the list."}</p></span><span class="ctr"><span class="pcount" id="pcount"><span class="lchip none">${plural(F.length, "POC")}</span></span><span class="cchev" aria-hidden="true">›</span><span class="sr">${popen ? "Collapse" : "Expand"} the POC list</span></span></button><div id="plist-wrap"${popen ? "" : " hidden"}></div></section>
     </div>
   </div>`;
@@ -714,7 +781,7 @@ function checks() {
   add(all.filter((i) => !tracked(A[i], curW)), "POCs have no weekly levels, so they can never show an upgrade", "Every POC has weekly levels");
   add(all.filter((i) => { const w = lastW(i); return !!(A[i].cl && w && w !== A[i].cl); }), "POCs: “Current level” differs from the latest weekly level", "Current level matches the weekly levels", (i) => `weekly ${lastW(i)} · current ${A[i].cl}`);
   add(all.filter((i) => !!(A[i].w && A[i].w.slice(curW).some(Boolean))), "POCs have levels typed into future weeks (ignored)", "No levels typed into future weeks");
-  if (MKS.length) add(all.filter((i) => !A[i].m), "POCs have no KAM (Ranesh, Ritushri, Bhuvna) yet", "Every POC has a KAM");
+  if (hasKAM()) add(all.filter((i) => !A[i].m), "POCs have no KAM (Ranesh, Ritushri, Bhuvna, Apoorva) yet", "Every POC has a KAM");
   else items.push(`<button class="chk" disabled><span class="cn">—</span><span><span class="ct">KAM column not in the trackers yet</span><span class="cb">Add a column named “KAM” (Ranesh, Ritushri, Bhuvna) to each tracker tab; the KAM filter switches on by itself.</span></span><span></span></button>`);
   if (ALIGN) {
     const g = {}; A.forEach((r, i) => { const q = PEOPLE[i]; if (!q.n) return; const key = (q.n + "|" + q.s).toLowerCase().replace(/\s+/g, " "); (g[key] = g[key] || []).push(i); });
@@ -733,12 +800,12 @@ function updTime(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLoca
 function renderBar() {
   $("#views").innerHTML = VIEWS.map((v) => `<button role="tab" data-act="view" data-v="${v}" aria-selected="${view === v}">${VLAB[v]}</button>`).join("");
   const stale = D && msg && msg.k === "warn";
-  $("#sync").innerHTML = `${D && D.builtAt ? `<span class="upd" data-tip="${esc("Last updated " + updTime(D.builtAt) + "\nThe numbers refresh by themselves every 5 minutes" + (stale ? "\nThe automatic update looks stuck" : ""))}"><span class="dot-live${stale ? " warn" : ""}"></span>Updated ${esc(updTime(D.builtAt))}</span>` : ""}<button class="btn-rf${busy ? " spin" : ""}" data-act="refresh"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.6h-3.6"/></svg>${busy ? "Refreshing" : "Refresh"}</button>`;
+  $("#sync").innerHTML = `${D && D.builtAt ? `<span class="upd" data-tip="${esc("Last updated " + updTime(D.builtAt) + "\nThe numbers refresh by themselves every 5 minutes" + (stale ? "\nThe automatic update looks stuck" : ""))}"><span class="dot-live${stale ? " warn" : ""}"></span>${esc(updTime(D.builtAt))}</span>` : ""}<button class="btn-rf${busy ? " spin" : ""}" data-act="refresh"${busy ? " disabled" : ""}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.6h-3.6"/></svg>${busy ? "Refreshing" : "Refresh"}</button>`;
 }
 function renderFilters() {
-  if (view === "internal") { $("#filters").innerHTML = `<span class="fico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>Filter</span><p class="fnote">Internal always shows the whole team, so filters are off here.</p>`; return; }
+  if (view === "internal") { $("#filters").innerHTML = `<span class="fico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg></span><p class="fnote">Internal always shows the whole team, so filters are off here.</p>`; return; }
   const kopts = ["ALL"].concat(D.kams).map((k) => `<option value="${esc(k)}"${k === kam ? " selected" : ""}>${k === "ALL" ? "All Sourcing POCs" : esc(spName(k)) + " (" + A.filter((r) => r.k === k && (mk === "ALL" || mkOf(r) === mk) && (loc === "ALL" || LKey(r) === loc)).length + ")"}</option>`).join("");
-  const mopts = MKS.length ? ["ALL"].concat(MKS).map((k) => `<option value="${esc(k)}"${k === mk ? " selected" : ""}>${k === "ALL" ? "All KAMs" : "KAM: " + esc(k)}</option>`).join("") : "";
+  const mopts = MKS.length ? ["ALL"].concat(MKS).map((k) => `<option value="${esc(k)}"${k === mk ? " selected" : ""}>${k === "ALL" ? "All KAMs" : "KAM: " + esc(k) + " (" + A.filter((r) => mkOf(r) === k && (kam === "ALL" || r.k === kam) && (loc === "ALL" || LKey(r) === loc)).length + ")"}</option>`).join("") : "";
   const cnt = (sel) => SK.filter((s) => matchSel(sel, s[curW])).length;
   const opt = (s) => `<option value="${s}"${s === lvl ? " selected" : ""}>${esc(lvlLabel(s))}${s === "ALL" ? "" : " (" + cnt(s) + ")"}</option>`;
   const lopts = ["ALL", "TRUST", "INNER"].map(opt).join("") + `<optgroup label="Levels">${MAINK.map(opt).join("")}${opt("NONE")}</optgroup><optgroup label="More · hiring season">${MORE.map(opt).join("")}</optgroup>`;
@@ -747,18 +814,19 @@ function renderFilters() {
   const locopts = ["ALL"].concat(LOCS.filter((l) => lcnt[l] || l === loc)).map((l) => `<option value="${esc(l)}"${l === loc ? " selected" : ""}>${l === "ALL" ? "All locations" : esc(l) + " (" + (lcnt[l] || 0) + ")"}</option>`).join("");
   const any = kam !== "ALL" || mk !== "ALL" || lvl !== "ALL" || loc !== "ALL";
   // one row of pills; the option text says what each one is ("All Sourcing POCs", "All levels"...). KAM appears once the trackers have that column.
-  $("#filters").innerHTML = `<span class="fico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>Filter</span>
+  $("#filters").innerHTML = `<span class="fico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg></span>
     <label class="f${kam !== "ALL" ? " on" : ""}" data-tip="Sourcing POC\nWho sourced the POC (Vinay, VJ, Aditi, Firdose, Apoorva)"><select id="kamsel" aria-label="Sourcing POC">${kopts}</select></label>
-    ${MKS.length ? `<label class="f${mk !== "ALL" ? " on" : ""}" data-tip="KAM\nThe Mesa team member who owns the POC"><select id="mksel" aria-label="KAM">${mopts}</select></label>` : ""}
+    <label class="f${mk !== "ALL" ? " on" : ""}" data-tip="${esc("KAM\nThe Mesa team member who owns the POC" + (hasKAM() ? "" : "\nNot linked to POCs yet: shows 0 until the KAM column is synced"))}"><select id="mksel" aria-label="KAM">${mopts}</select></label>
     <label class="f${lvl !== "ALL" ? " on" : ""}" data-tip="Level\nEach POC's level today"><select id="lvlsel" aria-label="Level">${lopts}</select></label>
     <span class="fg${loc !== "ALL" ? " on" : ""}"><select id="locsel" aria-label="Location" data-tip="Location\n${locBy === "startup" ? "By the startup's HQ city" : "By the city where the POC is"}">${locopts}</select><span class="seg" role="group" aria-label="Which location to use"><button data-act="by" data-v="poc" aria-pressed="${locBy === "poc"}" data-tip="POC city\nThe city where the POC is">POC city</button><button data-act="by" data-v="startup" aria-pressed="${locBy === "startup"}" data-tip="Startup HQ\nThe city of the startup's HQ">Startup HQ</button></span></span>
+    <span class="seg" role="group" aria-label="Weekly or monthly" data-tip="Weekly or monthly\nHow the charts group time: by week (W1 starts 2 Nov) or by month"><button data-act="grain" data-v="week" aria-pressed="${grain === "week"}">Weekly</button><button data-act="grain" data-v="month" aria-pressed="${grain === "month"}">Monthly</button></span>
     <span class="grow"></span>${any ? `<button class="fclear" data-act="reset">✕ Clear filters</button>` : ""}`;
 }
 let firstPaint = true;
 function render(keepScroll) {
   DR = {}; prep(); renderBar(); renderFilters();
   const y = scrollY;
-  const st = msg ? `<div class="msg" role="status">${esc(msg.t)}</div>` : "";
+  const st = (msg ? `<div class="msg" role="status">${esc(msg.t)}</div>` : "") + (view !== "internal" && mk !== "ALL" && !hasKAM() ? `<div class="msg" role="status">KAM “${esc(mk)}” isn't linked to any POC yet, so the numbers show 0. They fill in by themselves once the KAM column is synced from the trackers.</div>` : "");
   $("#main").innerHTML = st + (view === "overview" ? vOverview() : view === "pocs" ? vPocs() : vInternal());
   if (keepScroll || !firstPaint) window.scrollTo({ top: y, behavior: "instant" });
   firstPaint = false;
@@ -801,7 +869,8 @@ document.addEventListener("click", (e) => {
   else if (a === "cell") { if (!popen) { popen = true; setPref("c4.plist.open", "1"); } setF(() => { kam = t.dataset.k; lvl = v; }); setTimeout(toList, 60); }
   else if (a === "reset") setF(() => { kam = "ALL"; mk = "ALL"; lvl = "ALL"; loc = "ALL"; });
   else if (a === "by") { locBy = v === "startup" ? "startup" : "poc"; setPref("c4.locby", locBy); setF(() => { if (loc !== "ALL" && !A.some((r) => LKey(r) === loc)) loc = "ALL"; }); }
-  else if (a === "grain") { grain = v === "month" ? "month" : "week"; setPref("c4.grain", grain); render(true); }
+  else if (a === "grain") { grain = v === "month" ? "month" : "week"; setPref("c4.grain", grain); msince = 0; render(true); }
+  else if (a === "l3tog") { l3open = !l3open; render(true); }
   else if (a === "dr") openDrawer(DR[t.dataset.d]);
   else if (a === "close") closeDrawer();
   else if (a === "lvlf") { closeDrawer(); setF(() => { lvl = lvl === v ? "ALL" : v; }); }
@@ -816,6 +885,7 @@ document.addEventListener("change", (e) => {
   const id = e.target.id, v = e.target.value;
   if (id === "kamsel") setF(() => { kam = v; }); else if (id === "mksel") setF(() => { mk = v; });
   else if (id === "lvlsel") setF(() => { lvl = v; }); else if (id === "locsel") setF(() => { loc = v; });
+  else if (id === "msince") { msince = +v; render(true); }
   else if (id === "psort") { psort = v; plimit = 25; renderPeopleList(); }
 });
 document.addEventListener("input", (e) => {
